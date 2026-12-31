@@ -8,6 +8,7 @@ import io
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from src.extract import (IN_TURN, MAIN, REPO, extract, facility_names, instructions, pick_capacity,
@@ -158,8 +159,14 @@ class Quotes(unittest.TestCase):
     def test_rejects_dots_with_missing_text_or_under_three_words(self):
         for quote in ("...", "\u2026", "", "Larch County...", "...six halls...",
                       "Tovar filed plans with the Birch County clerk...",
-                      "Tovar filed plans ... show six halls"):
+                      "Tovar filed plans ... six halls", "Tovar filed plans ... show nine halls",
+                      "the plans show six ... Tovar filed plans"):
             self.assertFalse(quote_in(quote, self.TEXT), quote)
+
+    def test_accepts_dots_in_the_middle_if_the_pieces_are_close(self):
+        self.assertTrue(quote_in("Tovar filed plans ... show six halls", self.TEXT))
+        far = "Tovar filed plans. " + "It rained all day. " * 40 + "The county said no."
+        self.assertFalse(quote_in("Tovar filed plans ... the county said no", far))
 
     def test_short_quote_without_dots_still_works(self):
         self.assertTrue(quote_in("Larch County", self.TEXT))
@@ -261,6 +268,7 @@ class Capacity(unittest.TestCase):
                 ("1.2 GW", {1200: True}), ("1,200 megawatts", {1200: True}),
                 ("up to 300 MW", {300: True}), ("about 100 MW", {100: True}),
                 ("at least 100 MW", {100: False}), ("more than 100 MW", {100: False}),
+                ("less than 100 MW", {100: False}),
                 ("100 MW or more", {100: False}), ("200 to 300 MW", {300: False}),
                 ("between 200 and 300 MW", {300: False}),
                 ("200 MW to 300 MW", {200: False, 300: False}),
@@ -271,12 +279,26 @@ class Capacity(unittest.TestCase):
                 ("90 acres", {})):
             self.assertEqual(stated_mw(quote), wanted, quote)
 
+    def test_it_load_is_a_size_even_if_the_model_calls_it_a_supply(self):
+        grid = "power from a utility or the grid"
+        self.assertEqual(self.row("It has one megawatt of critical IT load.",
+                                  mw("1", "It has one megawatt of critical IT load.", grid)), "1")
+        self.assertEqual(self.row("It gets 90 MW of power.", mw("90", "It gets 90 MW of power.", grid)), "")
+
+    def test_growth_gives_what_runs_now(self):
+        text = "It is running. Tovar will expand it from 30 to 340 MW."
+        figure = mw("340", "Tovar will expand it from 30 to 340 MW.")
+        self.assertEqual(self.row(text, figure, status="operating"), "30")
+        self.assertEqual(self.row(text, figure), "340")
+
     def test_power_supply_is_not_a_size(self):
         for quote in ("a 90 MW gas plant", "90 megawatts of on-site power generation",
                       "turbines that generate up to 90 MW", "a 90MW natural gas power plant",
                       "It has secured 90 MW of capacity.", "90 MW from the grid",
                       "90MW of capacity from local utility Lark Power", "a 90-megawatt transmission request",
-                      "The plan is to provide up to 90 megawatts of power at the site."):
+                      "The plan is to provide up to 90 megawatts of power at the site.",
+                      "a 90 MW natural gas power proposal", "a 90 MW renewable energy project",
+                      "It may increase available power up to some 90 megawatts."):
             self.assertEqual(stated_mw(quote), {}, quote)
         for quote in ("a 90 MW data center", "It would use 90 megawatts of electricity.",
                       "It would draw about 90 megawatts of power.", "a 90 MW data center and gas plant",
@@ -328,6 +350,12 @@ class Status(unittest.TestCase):
         self.assertEqual(self.status("Tovar withdrew its application.", given), "cancelled")
 
 
+    def test_finished_is_not_running(self):
+        text = "Tovar is building four halls. Two are complete and ready for servers."
+        given = stage("under_construction", "Tovar is building four halls.")
+        self.assertEqual(self.status(text, given, "Two are complete and ready for servers."),
+                         "under_construction")
+
     def test_approved_is_proposed(self):
         for text in ("The council approved the plan.", "Tovar won final approval for its hall.",
                      "The county rezoned the land.", "The board voted to permit the hall."):
@@ -348,7 +376,7 @@ class Status(unittest.TestCase):
         given = stage("proposed", "Tovar plans to expand.")
         self.assertEqual(self.status(text, given), "proposed")
         self.assertEqual(self.status(text, given, "The hall now holds servers for clients."), "operating")
-        self.assertEqual(self.status(text, given, "The hall is full."), "proposed")
+        self.assertEqual(self.status(text, given, "The hall now holds nothing."), "proposed")
 
 
 class Subject(unittest.TestCase):
@@ -371,6 +399,13 @@ class Subject(unittest.TestCase):
                          ["Tovar Bellhaven", "Tovar Orrin"])
         self.assertEqual(self.names(MAIN, COMPANY, IN_TURN, covers="several sites in turn"),
                          ["Tovar Bellhaven", "Quillmark Fenwick"])
+
+    def test_a_section_of_its_own_counts(self):
+        for heading, wanted in (("## Data center plan in Fenwick", ["Tovar Bellhaven", "Quillmark Fenwick"]),
+                                ("## Data center plan in Bellhaven", ["Tovar Bellhaven"]),
+                                ("## Weather in Fenwick", ["Tovar Bellhaven"])):
+            with unittest.mock.patch.object(self, "TEXT", self.TEXT + "\n\n" + heading + "\n\nMore."):
+                self.assertEqual(self.names(MAIN, COMPANY, PASSING), wanted, heading)
 
     def test_only_background_gives_no_site(self):
         self.assertEqual(self.names(COMPANY, PASSING), [""])

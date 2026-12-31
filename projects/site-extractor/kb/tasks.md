@@ -90,3 +90,10 @@ Files: kb/new-articles-test.md
 Do: Only if the owner reopens the project. The owner supplies new articles and answers, kept outside this repo. Run once with no changes. This is also the first real test of the crypto mining rule.
 Check: the scorer's "Facts" lines show at least 95% correct and at least 80% found
 Note: Run once on 2026-12-31. The check failed: 68.0% correct and 66.7% found. Results are in kb/new-articles-test.md.
+
+## 10. Version 2: only the sites an article is about
+Model: cloud
+Status: open
+Files: src/extract.py, src/score.py, kb/extraction-rules.md, kb/decisions.md
+Do: Follow the version 2 plan in kb/decisions.md. Tune on the 22 tuning articles for at most three rounds, keep the best, freeze it in a commit, then run once on the 10 held-back articles. Never open the held-back articles or their answers.
+Check: kb/ has every round's scores, the held-back scores and the frozen commit

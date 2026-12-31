@@ -26,6 +26,7 @@ COLUMNS = ["article", "url", "site", "capacity_mw", "status", "county"]
 VALUES = ["status", "capacity_mw", "county"]  # status first, because capacity depends on it
 STATUSES = ["operating", "under_construction", "proposed", "cancelled"]
 CONTEXT = 16384       # tokens
+MAX_GAP = 400         # characters that "..." in a quote may stand for
 MAX_CHARS = 30000     # a longer article could push the rules out of the context
 
 TEXT = {"type": "string"}
@@ -60,7 +61,7 @@ SCHEMA = record(
         role=one_of(MAIN, IN_TURN, "another project of the same company",
                     "background, comparison or passing mention"),
         kind=one_of("data center", "power plant", "other"),
-        project_name=TEXT, developer=TEXT,
+        project_name=TEXT, developer_person=TEXT, developer=TEXT,
         developer_role=one_of("builds, plans or runs it", "only owns the property", "none named"),
         town=TEXT, place=TEXT,
         status=record(quote=TEXT, step=one_of(*STEPS), on_hold=YES_NO,
@@ -82,7 +83,7 @@ Reply with only JSON in this shape. This is the reply for the example above:
  "data_centers": ["Acme's Wiscasset data center", "Acme's site in Bath"],
  "shared_county": {"quote": "", "value": ""},
  "sites": [
-  {"role": "the article is about it", "kind": "data center", "project_name": "", "developer": "Acme",
+  {"role": "the article is about it", "kind": "data center", "project_name": "", "developer_person": "", "developer": "Acme",
    "developer_role": "builds, plans or runs it", "town": "Wiscasset", "place": "",
    "status": {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "step": "under_construction: being built now", "on_hold": false, "step_before_hold": "not stated"},
    "part_already_running": {"quote": "", "answer": false},
@@ -91,7 +92,7 @@ Reply with only JSON in this shape. This is the reply for the example above:
     {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "mw": "100", "covers": "phase being built"},
     {"quote": "The campus could reach 500 MW.", "mw": "500", "covers": "full total"}],
    "county": {"quote": "", "site_is_in_it": false, "value": ""}},
-  {"role": "another project of the same company", "kind": "data center", "project_name": "", "developer": "Acme",
+  {"role": "another project of the same company", "kind": "data center", "project_name": "", "developer_person": "", "developer": "Acme",
    "developer_role": "builds, plans or runs it", "town": "Bath", "place": "",
    "status": {"quote": "Acme also runs a site in Bath.", "step": "operating: running now", "on_hold": false, "step_before_hold": "not stated"},
    "part_already_running": {"quote": "Acme also runs a site in Bath.", "answer": true},
@@ -108,17 +109,19 @@ Reply with only JSON in this shape. This is the reply for the example above:
 4. "sites": one entry for each site in "data_centers", the main one first.
    "role": why the article mentions this site.
    "the article is about it": the news is about this site. Usually only one site.
-   "one of several sites the article reports on in turn": only in a roundup.
+   "one of several sites the article reports on in turn": only in a roundup. There, every
+   site with its own paragraph gets this role, even one that is small, withdrawn or only planned.
    "another project of the same company": named to show what else the company has.
    "background, comparison or passing mention": anything else.
 5. "project_name": the name of the project or campus, in full, exactly as the article writes
    it. "" if it has no name of its own. A description, like "Acme site in Bath" or "the Bath
    project", is not a name. An industrial or business park is a place, not a project name.
-6. "developer": the company that is building, planning or running the data center, in the
-   shortest form the article uses. Give the company, not a person, if the article names both.
+6. "developer_person": the person behind it, if the article names one. "developer": the
+   company that is building, planning or running the data center, in the shortest form the
+   article uses. Give a person here only if the article names no company.
    "developer_role": what the article says it does. Someone who owns the land or building,
    and is not said to be building the data center, "only owns the property".
-7. "town": the town it is in.
+7. "town": the town it is in, or the town the article says it is near.
    "place": only if the article gives no town, the place it does give, exactly as written,
    such as a lake, a business park or a county.
 8. "quote": one whole sentence from the article that proves the value, word for word. Never
@@ -184,12 +187,27 @@ def flatten(text):
 
 
 def quote_in(quote, text):
-    """True if the article has this quote. A quote may start or end with "..."."""
-    quote = flatten(quote)
-    words = re.sub(r"^(\.{3,}|\u2026)|(\.{3,}|\u2026)$", "", quote).strip()
-    if words != quote and len(words.split()) < 3:
+    """True if the article has this quote.
+
+    "..." may stand for left-out words. Then each piece must be in the article, in order and
+    close together, and have at least 3 words.
+    """
+    quote, text = flatten(quote), flatten(text)
+    pieces = [p.strip() for p in re.split(r"\.{3,}|\u2026", quote) if p.strip()]
+    if pieces == [quote]:
+        return quote in text
+    if not pieces or any(len(p.split()) < 3 for p in pieces):
         return False
-    return bool(words) and words in flatten(text)
+    for start in (m.start() for m in re.finditer(re.escape(pieces[0]), text)):
+        end = start + len(pieces[0])
+        for piece in pieces[1:]:
+            found = text.find(piece, end, end + MAX_GAP + len(piece))
+            if found < 0:
+                break
+            end = found + len(piece)
+        else:
+            return True
+    return False
 
 
 def is_name(phrase):
@@ -264,22 +282,30 @@ GROWTH = re.compile(r"\b(?:expand|grow|scal|increas|rais|upgrad|doubl)\w*\b[^.;]
 # Words just before or after a size that make it a supply of power, not the size of a data center.
 SUPPLY_BEFORE = re.compile(
     r"\b(generat(e|es|ed|ing)|produc(e|es|ed|ing)|secured?)\s+(an?\s+|up to\s+|about\s+|around\s+"
-    r"|roughly\s+|some\s+|nearly\s+|additional\s+|estimated\s+)*$", re.I)
+    r"|roughly\s+|some\s+|nearly\s+|additional\s+|estimated\s+)*$"
+    r"|\bavailable power\s+(up\s+)?to\s+(some\s+|about\s+)?$", re.I)
 SUPPLY_AFTER = re.compile(
     r"^[\s-]*(?:of\s+)?(?:(?!data\b)[\w-]+\s+){0,3}?"
     r"(plants?|power stations?|generation|generators?|turbines?|reactors?|substations?"
-    r"|interconnections?|solar|wind farms?|batter(y|ies)|requests?)\b"
+    r"|interconnections?|solar|wind farms?|batter(y|ies)|requests?"
+    r"|(?:power|energy) (?:proposals?|projects?|deals?|agreements?))\b"
     r"|^\s*(?:of\s+)?(?:(?!data\b)\w+\s+){0,2}from\s+(?:(?:the|a|an|its|local|area)\s+)*(utility|utilities|grid)\b",
     re.I)
 PROVIDES = re.compile(r"\b(provid|suppl|deliver)\w*\s+(?:up to\s+|about\s+|around\s+|roughly\s+)?$", re.I)
 OF_POWER = re.compile(r"^\s*of\s+(?:[\w-]+\s+)?(power|electricity|energy)\b", re.I)
+# Said of a site in use. A building that is finished or ready may still be empty.
+IN_USE = re.compile(
+    r"\b(operat(es|ed|ing|ional)|in operation|running|runs|online|went live|in use|in service|open(s|ed)?"
+    r"|houses|holds|hosts|serves|serving|existing|already ha(s|ve)|launch(es|ed)|is home to)\b", re.I)
+# Words right after a size that show it is the data center's own, whatever the model says.
+OWN_SIZE = re.compile(r"^[\s-]*(?:of\s+)?(?:critical\s+|total\s+)*(IT|data cent(?:er|re)|comput\w+)\b", re.I)
 APPROVAL = re.compile(r"\b(approv\w*|permit\w*|rezon\w*|green-?lit|green light|sign(ed)? off)\b", re.I)
 STARTED = re.compile(
     r"\b(construction|building|built|breaks?|broke|broken|ground\w*|underway|under way|began|begun|"
     r"grading|crews?|started|work|open(s|ed)?|operat\w+|running|runs?|online|live|in use|existing|houses)\b", re.I)
 UNIT = r"(?:[\s-]*(?:MW|megawatts?|GW|gigawatts?))?"
 VAGUE_BEFORE = re.compile(
-    r"(\b(at least|more than|over|above|exceed(s|ing)?|no less than|minimum of|between)"
+    r"(\b(at least|less than|fewer than|under|below|more than|over|above|exceed(s|ing)?|no less than|minimum of|between)"
     rf"|\d{UNIT}\s*(to|-|\u2013|\u2014)|\bbetween\b.{{1,30}}\band)\s*$", re.I)
 VAGUE_AFTER = re.compile(r"^(\s*(to|-|\u2013|\u2014)\s*\d|\s*\+|\s*or more\b|-plus\b)", re.I)
 
@@ -311,11 +337,22 @@ def stated_mw(quote):
             continue
         scale = 1000 if match[2].lower().startswith("g") else 1
         size = round((number(match[1]) or 0) * scale, 6)
-        growth = GROWTH.search(before)
-        if growth:
-            found[round((number(growth[1]) or 0) * scale, 6)] = True
-        vague = not growth and (VAGUE_BEFORE.search(before) or VAGUE_AFTER.search(after))
+        grows = GROWTH.search(before)
+        if grows:
+            found[round((number(grows[1]) or 0) * scale, 6)] = True
+        vague = not grows and (VAGUE_BEFORE.search(before) or VAGUE_AFTER.search(after))
         found[size] = found.get(size, True) and not vague
+    return found
+
+
+def growth(quote):
+    """Return [(MW now, MW later)] for "grow from 30 to 340 MW"."""
+    found = []
+    for match in POWER.finditer(quote):
+        before = GROWTH.search(quote[:match.start()])
+        if before:
+            scale = 1000 if match[2].lower().startswith("g") else 1
+            found.append((number(before[1]) * scale, (number(match[1]) or 0) * scale))
     return found
 
 
@@ -327,7 +364,12 @@ def clean_figures(site, text):
     """Return ([(covers, MW)], reasons any were dropped). MW is None if it is not exact."""
     figures, dropped = [], []
     for figure in site["mw_figures"]:
-        if figure["covers"] not in ("phase being built", "running now", "full total"):
+        covers = figure["covers"]
+        if covers in ("power plant or generation", "power from a utility or the grid"):
+            sizes = [m for m in POWER.finditer(figure["quote"]) if number(m[1]) == number(figure["mw"])]
+            if any(OWN_SIZE.search(figure["quote"][m.end():]) for m in sizes):
+                covers = "full total"
+        if covers not in ("phase being built", "running now", "full total"):
             continue
         value, stated = number(figure["mw"]), stated_mw(figure["quote"])
         if value and value not in stated and value * 1000 in stated:
@@ -345,7 +387,8 @@ def clean_figures(site, text):
         if not stated:
             dropped.append(f"mw {figure['mw']!r}: no MW in the quote, or it is a power supply")
         else:
-            figures.append((figure["covers"], value if stated.get(value) else None))
+            figures.append((covers, value if stated.get(value) else None))
+            figures += [("running now", now) for now, later in growth(figure["quote"]) if later == value]
     return figures, dropped
 
 
@@ -371,7 +414,7 @@ def pick_capacity(status, figures, another_part_being_built=False):
 def clean_status(site, text):
     """Return (status, reason it was changed or "")."""
     given, running = site["status"], site["part_already_running"]
-    if running["answer"] and quote_in(running["quote"], text) and not only_approved(running["quote"]):
+    if running["answer"] and quote_in(running["quote"], text) and in_use(running["quote"]):
         return "operating", ""
     step = given["step"]
     value = STEPS.get(step, "")
@@ -386,6 +429,10 @@ def clean_status(site, text):
     if value in ("operating", "under_construction") and only_approved(given["quote"]):
         return "proposed", f"status {value!r}: the quote only says it was approved"
     return value, ""
+
+
+def in_use(quote):
+    return bool(IN_USE.search(quote))
 
 
 def only_approved(quote):
@@ -442,8 +489,21 @@ def is_data_center(site):
     return site["kind"] == "data center" and not any(CRYPTO_MINE.search(q) for q in quotes)
 
 
-def is_subject(site, reply):
+def has_own_section(site, reply, text):
+    """True if a section heading names this site's town or project, and not the main site's."""
+    def places(s):
+        return {flatten(re.sub(r"\s+Township$", "", s[f])) for f in ("town", "project_name")} - {""}
+
+    names = places(site) - set().union(*(places(s) for s in reply["sites"] if s["role"] == MAIN))
+    headings = [flatten(h) for h in re.findall(r"^##+\s+(.+)$", text, re.M)]
+    return any(re.search(rf"\b{re.escape(n)}\b", h) and re.search(r"\b(data cent(er|re)|campus)", h)
+               for n in names for h in headings)
+
+
+def is_subject(site, reply, text):
     """True if the article is about this site, not only naming it."""
+    if has_own_section(site, reply, text):
+        return True
     if reply["covers"] == "one site" and any(s["role"] == MAIN for s in reply["sites"]):
         return site["role"] == MAIN
     return site["role"] in (MAIN, IN_TURN)
@@ -507,7 +567,7 @@ def extract(article, contents, ask):
     sites = [clean_names(s, text) for s in reply["sites"] if is_data_center(s)]
     rows, blanked = [], []
     # Sites the article is not about still help to tell names apart, so they are dropped last.
-    for group in group_sites([s for s in sites if is_subject(s, reply)]):
+    for group in group_sites([s for s in sites if is_subject(s, reply, text)]):
         row, notes = clean_group(group, sites, reply, text)
         blanked += [f"{row['site']}: {note}" for note in notes]
         if row["site"] and any(row[name] for name in VALUES):

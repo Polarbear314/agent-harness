@@ -31,7 +31,9 @@ Claude, are in [final test](final-test.md). A person should check every row, nam
 ## Version 2, in progress
 
 On branch `site-extractor-v2`. It reports only the site or sites an article is about, and the
-scorer now pairs close site names. The plan is in [decisions](decisions.md). The scores above
+scorer now pairs close site names. The plan is in [decisions](decisions.md). It is task 10 in
+[tasks](tasks.md). Scores for each tuning round are in
+[decisions](decisions.md). The scores above
 are for version 1 and a wider definition, so do not compare them with version 2.
 
 ## Next

@@ -26,6 +26,20 @@ Newest first. Give each one a date, the choice, the option not taken, and the re
 - **Three fixes:** only sites the article is about; approved or permitted means proposed; power
   supply is never the site's capacity.
 
+## 2026-12-31: Version 2 tuning rounds
+
+Scored on the 22 tuning articles, so these are not a fair test of new articles. All rows use
+the version 2 answers and the scorer's "Facts" lines.
+
+| Version | Correct | Found |
+|---|---|---|
+| Version 1 output | 52.7% (48 of 91) | 71.6% (48 of 67) |
+| Round 1, `89c679c` | 92.9% (52 of 56) | 77.6% (52 of 67) |
+
+- **After round 1:** a quote may use "..." between pieces that are close together in the
+  article. Finished but not in use is not `operating`. A background site with its own section
+  heading counts. The person behind a project is asked for apart from the company.
+
 ## 2026-12-31: Bitcoin mining is out, chosen by the owner
 
 - **Skip Bitcoin and other crypto mining sites.** The owner left one out of the answer key
