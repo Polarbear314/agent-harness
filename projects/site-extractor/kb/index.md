@@ -12,6 +12,7 @@ description: "Everything specific to Site Extractor."
 * [Extraction rules](extraction-rules.md) - How to turn one news article into rows of site, capacity, status and county
 * [Final test](final-test.md) - Scores for qwen on the 3 set-aside real articles, and for Claude on all 10
 * [Test on 32 new articles](new-articles-test.md) - Both targets missed on 32 new real articles: 68.0% of facts correct, 66.7% found
+* [Plan for the 32-article test](new-articles-plan.md) - The plan for the test on 32 new articles, and its correction, both written before scoring
 * [Decisions](decisions.md) - Choices made and why
 * [Real news tuning decisions](tuning-decisions.md) - Choices made before and while tuning on the first 7 real articles, and the plan for the final test
 * [Practice run decisions](practice-decisions.md) - Choices made while tuning on, and after, the made-up practice articles

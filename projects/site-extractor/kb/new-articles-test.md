@@ -10,7 +10,7 @@ timestamp: "2026-12-31"
 
 `qwen3.5:9b` ran once on 2026-12-31 with the version frozen at commit `238d7ee`. All 32
 articles finished, in 19 minutes 15 seconds. The plan and its correction were written before
-scoring, in [decisions](decisions.md).
+scoring, in [the plan](new-articles-plan.md).
 
 ## Result: both targets were missed
 

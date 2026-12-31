@@ -15,6 +15,7 @@
 * **Update**: Corrected that plan before scoring: new answer key, AI-checked only.
 * **Update**: Scored the test on 32 new real articles. It missed both targets.
 * **Update**: Made that result the current one in the READMEs and handoff, and added what went wrong.
+* **Update**: Wrote the plan for version 2, with a narrower definition of a site. Split off `new-articles-plan.md`.
 
 ## 2026-12-30
 
