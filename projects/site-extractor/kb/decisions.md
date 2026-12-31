@@ -10,6 +10,16 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Plan for the final test, written before running it
+
+- **Frozen:** the prompt, rules and code stay as they are in commit `84549ea`, whatever the
+  results are.
+- **Local model:** `qwen3.5:9b` runs three times on the set-aside articles r02, r03 and r09.
+  All three runs are reported. The headline is the total across the three.
+- **Small test:** they hold only 7 facts, so one mistake moves a run by about 14 points.
+- **Comparison:** Claude runs once on all 10 real articles with the same prompt, rules and
+  script checks. The prompt was tuned for qwen, not for Claude.
+
 ## 2026-12-31: Tuned on the 7 real articles, two rounds
 
 Round 1 is kept. These are tuning scores, so they are not a fair test of new articles.
