@@ -7,6 +7,7 @@
 * **Update**: Final practice run on all 10 articles. It missed the 95% target.
 * **Update**: Changed the quote check, site names and scorer after that run. Split off `first-decisions.md`.
 * **Update**: Targets now apply to facts only. Added a naming rule for sites with no town.
+* **Update**: First run on real news, recorded in `decisions.md` before any tuning.
 
 ## 2026-12-30
 

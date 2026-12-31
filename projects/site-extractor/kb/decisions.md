@@ -10,6 +10,14 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: First run on real news
+
+- **Official untuned result:** facts 80.0% correct (16 of 20) and 88.9% found (16 of 18) on
+  7 real articles. `qwen3.5:9b`, one run on 2026-12-31. It missed the 95% target and passed
+  the 80% one. Later scores on these 7 are tuning scores and do not replace it.
+- **Article r05 supports both readings,** `proposed` and `cancelled`. The owner kept the
+  answer already in the private key.
+
 ## 2026-12-31: Chosen by the owner before any run on real articles
 
 - **The 95% and 80% targets apply to facts only.** Site names and the strict score are

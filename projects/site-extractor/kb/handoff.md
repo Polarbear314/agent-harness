@@ -30,11 +30,14 @@ This is the official practice result. Afterwards the owner asked for changes to 
 check, site names and scorer, listed in [decisions](decisions.md). They were tested only on
 new made-up examples, so there is no new score.
 
+The official untuned result on 7 real articles, `qwen3.5:9b`, 2026-12-31: facts 80.0% correct
+(16 of 20) and 88.9% found (16 of 18). The 95% target was missed.
+
 ## Next
 
-Run once, with no tuning, on 7 of the owner's 10 real articles. The targets apply to facts
-only. The other 3 are set aside: do not open them. The real answers are private too, so they
-stay outside this repo. Do not test on 08 to 10 again, because their results are known.
+Tune on the same 7 real articles, two rounds at most, with general rules only. The other 3 are
+set aside: do not open them. The real answers are private too, so they stay outside this
+repo. Do not test on 08 to 10 again, because their results are known.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.
