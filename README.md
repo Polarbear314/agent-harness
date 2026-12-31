@@ -100,25 +100,45 @@ scored 8/10 on extraction and 6/10 on Python.
 pulls out each site's name, capacity, status and county. It runs on the same 9B model and
 16 GB laptop, with no API fees.
 
+**It missed both targets on 32 new real articles.** It got 68.0% of facts correct (102 of 150,
+target 95%) and found 66.7% (102 of 153, target 80%).
+
+For the main site of each article, both numbers were 84.7% (61 of 72). That is a breakdown,
+not the main score.
+
 | Real articles | Facts correct | Facts found |
 |---|---|---|
-| 7, before tuning | 80.0% (16 of 20) | 88.9% (16 of 18) |
-| Same 7, after tuning on them | 100% (16 of 16) | 88.9% (16 of 18) |
-| **3 new ones, same in three runs** | **100% (7 of 7)** | **100% (7 of 7)** |
+| **32 new ones, one run** | **68.0% (102 of 150)** | **66.7% (102 of 153)** |
+| Earlier: 7, before tuning | 80.0% (16 of 20) | 88.9% (16 of 18) |
+| Earlier: same 7, after tuning on them | 100% (16 of 16) | 88.9% (16 of 18) |
+| Earlier: 3 set aside, same in three runs | 100% (7 of 7) | 100% (7 of 7) |
 
-One of the 3 new articles also mentions a Bitcoin mining project. It was left out of the
-answers before the test, but the written rules did not say so until afterwards. Counting it
-would make the last score 7 of 9 found.
+The 3 set-aside articles held only 7 facts. That was too few to show general accuracy, and
+the larger test proved it.
 
-**Compared with Claude** (`claude-opus-5-6`, one run): officially 62.5% correct and 55.6% found
-on the 7, and 75.0% and 85.7% on the 3. The prompt was tuned for the local model, not for
-Claude, and Claude lost most of its points on how site names were written. With those names
-matched by hand, the two tie on the 7.
+**What went wrong,** out of 48 wrong facts in the 32 articles:
 
-**Limits:** only 10 articles and few facts. Site names are still unreliable (2 of 3 right on the
-new articles), and results vary a little from run to run.
+- 29 were on sites not in the answers, mostly background sites.
+- 11 were wrong or unsupported statuses, such as reading "approved" as operating.
+- 4 used a power supply or generation figure as the data center's size.
+- 4 were other mistakes.
 
-**What worked:**
+**Limits:**
+
+- The answers for the 32 articles were drafted by AI and are AI-checked only, not
+  human-verified. Mistakes shared by the AI and the tool would not show up.
+- Site names are unreliable: 55.4% correct (46 of 83) on the 32 articles.
+- The rule to skip crypto mining sites was added after the 3-article test. One of those
+  articles mentions a Bitcoin mining project that was left out of the answers. Counting it
+  would make that score 7 of 9 found.
+- Results vary a little from run to run.
+
+**Compared with Claude** (`claude-opus-5-6`, one run, on the earlier 10 articles only):
+officially 62.5% correct and 55.6% found on the 7, and 75.0% and 85.7% on the 3. The prompt was
+tuned for the local model, not for Claude, and Claude lost most of its points on how site names
+were written. With those names matched by hand, the two tie on the 7.
+
+**What worked in the small early tests.** These were not tested separately on the 32 articles:
 
 - Handing the model the rules instead of asking it to find them.
 - Asking small questions, such as "what does this MW figure cover?"

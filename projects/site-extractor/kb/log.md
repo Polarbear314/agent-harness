@@ -14,6 +14,7 @@
 * **Update**: Wrote the plan for a test on 32 new real articles, before running it. Split off `tuning-decisions.md`.
 * **Update**: Corrected that plan before scoring: new answer key, AI-checked only.
 * **Update**: Scored the test on 32 new real articles. It missed both targets.
+* **Update**: Made that result the current one in the READMEs and handoff, and added what went wrong.
 
 ## 2026-12-30
 

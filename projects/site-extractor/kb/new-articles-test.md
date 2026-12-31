@@ -43,6 +43,17 @@ key. Mistakes shared by the AI and the tool would not show up.
 - **Sites:** 63 paired, 20 extra in the output, 17 missed.
 - **The 48 wrong facts:** 29 on extra sites, 9 with a wrong value, 10 that should be blank.
 
+## What went wrong
+
+The same 48 wrong facts, sorted by cause:
+
+| Wrong facts | Cause |
+|---|---|
+| 29 | On sites not in the answers, mostly background sites |
+| 11 | Wrong or unsupported status, such as reading "approved" as operating |
+| 4 | Power supply or generation used as the data center's size |
+| 4 | Other |
+
 ## The project's own scorer
 
 This one pairs sites by name, not with the locked pairs.
