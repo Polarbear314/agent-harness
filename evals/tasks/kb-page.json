@@ -1,0 +1,15 @@
+{
+  "prompt": "Write a lesson page for this repo's knowledge base, following its page format exactly. Use the date 2026-12-30. Reply with only the page.\n\nNotes: ran the nightly import, it died with 'sqlite3.OperationalError: database is locked'. Turned out two copies of the job were running because the schedule was set up twice. Removed one, works now. Should check for a running job before starting.",
+  "regex": [
+    "(?m)^---\\s*$",
+    "(?m)^type: *[\"']?Lesson[\"']?\\s*$",
+    "(?m)^title: *\\S",
+    "(?m)^description: *\\S",
+    "(?m)^tags: *\\S",
+    "(?m)^timestamp: *[\"']?2026-12-30[\"']?\\s*$",
+    "(?m)^## What happened\\s*$",
+    "(?m)^## Why\\s*$",
+    "(?m)^## Rule\\s*$"
+  ],
+  "contains": ["database is locked"]
+}

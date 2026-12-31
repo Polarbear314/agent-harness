@@ -1,0 +1,20 @@
+[
+  {"question": "How do I put my site online?", "pages": ["deployment/lifecycle.md"]},
+  {"question": "The deploy command succeeded. Can I tell the user it works?", "pages": ["deployment/verify.md"]},
+  {"question": "Where should I put my API key so it does not leak?", "pages": ["deployment/secrets.md"]},
+  {"question": "What are the smallest files I need for a Cloudflare Worker?", "pages": ["deployment/cloudflare-workers.md"]},
+  {"question": "My pull request passed but the production deploy job was skipped", "pages": ["lessons/skipped-job-skips-deploy.md"]},
+  {"question": "Error code 10063 workers.dev subdomain", "pages": ["lessons/first-deploy-new-account.md"]},
+  {"question": "The preview returns 500 but it works locally", "pages": ["lessons/preview-inherits-no-bindings.md"]},
+  {"question": "A cache folder ended up in my commit", "pages": ["lessons/build-cache-committed.md"]},
+  {"question": "Which tag should I use for this page?", "pages": ["library-science/controlled-vocabulary.md"]},
+  {"question": "This page is out of date. Should I delete it?", "pages": ["library-science/retire-a-page.md"]},
+  {"question": "How do I know if my change made pages easier to find?", "pages": ["library-science/test-the-library.md"]},
+  {"question": "Two projects have written down the same thing", "pages": ["library-science/shelf-read.md"]},
+  {"question": "The PDF is too long for the local model", "pages": ["models/large-files.md"]},
+  {"question": "Should a small model or Claude do this job?", "pages": ["models/what-to-offload.md"]},
+  {"question": "Ollama forgets its instructions halfway through", "pages": ["models/local-setup.md"]},
+  {"question": "What do I do before I stop working for the day?", "pages": ["process/close-a-session.md"]},
+  {"question": "The website loads slowly because of big videos", "pages": ["deployment/fast-pages.md"]},
+  {"question": "Set up a cloud sandbox so tools are installed when it starts", "pages": ["deployment/agent-environments.md"]}
+]

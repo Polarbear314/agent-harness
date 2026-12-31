@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.key
+.DS_Store
+.obsidian/
+__pycache__/
+.cache/
+node_modules/
+.venv/
+evals/results/raw/

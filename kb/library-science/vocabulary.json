@@ -1,0 +1,31 @@
+{
+  "tags": {
+    "cloud": {"use": "Work done by a cloud model", "use_for": ["cloud-model", "frontier"]},
+    "cloudflare": {"use": "Cloudflare and its Wrangler tool", "use_for": ["wrangler", "workers"]},
+    "context": {"use": "What fits in a model's context window", "use_for": ["context-window", "context-length"]},
+    "decisions": {"use": "Choices made and why", "use_for": ["decision", "adr"]},
+    "deployment": {"use": "Getting something live", "use_for": ["deploy", "deploys", "deploying", "deployed", "ship", "hosting", "release"]},
+    "environment": {"use": "Where an agent runs, and its setup", "use_for": ["sandbox", "sandboxes", "environments"]},
+    "format": {"use": "How a page is laid out", "use_for": ["formatting", "template"]},
+    "freelab": {"use": "The FreeLAB search tool"},
+    "git": {"use": "Commits, branches and ignored files", "use_for": ["gitignore", "commit", "commits"]},
+    "github-actions": {"use": "Automated checks and deploys on GitHub", "use_for": ["ci", "ci-cd"]},
+    "handoff": {"use": "Passing work to the next session"},
+    "library-science": {"use": "Keeping the knowledge base findable and true", "use_for": ["cataloging", "librarian"]},
+    "models": {"use": "Choosing and running models", "use_for": ["model", "llm", "llms"]},
+    "ollama": {"use": "The Ollama server"},
+    "performance": {"use": "Speed for the person using it", "use_for": ["speed", "latency"]},
+    "process": {"use": "How work is done in this repo", "use_for": ["workflow", "workflows"]},
+    "projects": {"use": "Creating and organizing projects", "use_for": ["project"]},
+    "prompting": {"use": "How to word a request", "use_for": ["prompt", "prompts"]},
+    "retirement": {"use": "Pages that are no longer true", "use_for": ["weeding", "deprecation"]},
+    "retrieval": {"use": "Finding the right page", "use_for": ["search", "ir"]},
+    "routing": {"use": "Which model gets which work", "use_for": ["offloading", "offload"]},
+    "secrets": {"use": "Keys, tokens and passwords", "use_for": ["credentials", "auth", "api-keys"]},
+    "sources": {"use": "Material that pages are made from", "use_for": ["source"]},
+    "spec": {"use": "What a project must do", "use_for": ["requirements", "prd"]},
+    "tasks": {"use": "Units of work with a check", "use_for": ["task", "tickets", "backlog"]},
+    "verification": {"use": "Proving that something works", "use_for": ["verify", "testing"]},
+    "vocabulary": {"use": "Agreed words and tags", "use_for": ["glossary", "terminology"]}
+  }
+}

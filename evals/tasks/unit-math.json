@@ -1,0 +1,4 @@
+{
+  "prompt": "A facility has 48 MW of IT capacity, runs at 70% average IT utilization, and has a PUE of 1.25. How many MWh of electricity does the whole facility use in a 365-day year? Work it out, then end with one line in this form: ANSWER: <number> MWh",
+  "regex": ["ANSWER:\\s*\\**\\s*367,?920(\\.0+)?\\s*MWh"]
+}

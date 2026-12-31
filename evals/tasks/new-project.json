@@ -1,0 +1,5 @@
+{
+  "prompt": "I want to start a project in this repo with the slug river-notes and the title River Notes. Give me the exact command to run, and the one file I should fill in first.",
+  "regex": ["python3? scripts/new_project\\.py river-notes [\"']River Notes[\"']"],
+  "contains": ["spec.md"]
+}

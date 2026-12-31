@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs for every tool and every model, because git runs it, not the agent.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/lint_kb.py" --staged
