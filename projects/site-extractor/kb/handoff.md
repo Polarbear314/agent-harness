@@ -10,18 +10,29 @@ timestamp: "2026-12-31"
 
 ## Where things stand
 
-The scorer and the extractor work. On the 7 tuning articles of the made-up practice set,
-`qwen3.5:9b` scored 95.0% correct (19 of 20) and 95.0% found (19 of 20) on 2026-12-31.
-That is exactly at the 95% target. The one miss is a site name: the model wrote
-`Brightwell Systems Cassel` and the answer is `Brightwell Cassel`.
+The scorer and extractor work, but the final practice run missed the 95% target.
+`qwen3.5:9b`, 2026-12-31, one run, about 9 seconds per article:
 
-The 3 set-aside articles have not been opened or run. Their answers in `answers.csv` were
-visible to the cloud model that did the tuning, but it did not use them.
+| Articles | Correct (target 95%) | Found (target 80%) |
+|---|---|---|
+| All 10 | 88.5% (23 of 26) | 85.2% (23 of 27) |
+| 3 set aside | 50.0% (3 of 6) | 42.9% (3 of 7) |
+| 7 used for tuning | 100% (20 of 20) | 100% (20 of 20) |
+
+Two mistakes, both in set-aside articles:
+
+- **08:** the site was named `Lindqvist Maple Junction`, not `Lindqvist Data Center`. Its
+  three values were right, but count as wrong and missed because the name did not match.
+- **10:** the county `Tolland` was right, but the script blanked it. The model ended its
+  quote with "...", so the quote was not found in the article.
+
+Nothing was changed after this run, as the owner asked.
 
 ## Next
 
-Task 7 in [tasks](tasks.md), when the owner says so. Then the owner replaces the practice
-set with 10 real articles and answers them by hand.
+The owner decides what to do about task 7. Any fix needs new set-aside articles to test it,
+because the results on these 3 are now known. The next step planned is 10 real articles,
+with answers filled in by hand.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.

@@ -74,3 +74,4 @@ Status: open
 Files: kb/handoff.md
 Do: Run the extractor once on all 10 articles. Record both percentages for all 10 and for the 3 set aside, with the model name and date.
 Check: the scorer shows at least 95% and at least 80% on all 10, and kb/handoff.md has all four numbers
+Note: Run once on 2026-12-31. The check failed: 88.5% correct on all 10, below 95%. Results are in kb/handoff.md. Do not run it again on this practice set. The owner decides what is next.

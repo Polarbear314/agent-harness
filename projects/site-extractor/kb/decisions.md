@@ -10,18 +10,18 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
-## 2026-12-31: One answer corrected by the owner, before the final run
+## 2026-12-31: One answer corrected by the owner
 
 - **`Brightwell Cassel` is now `Brightwell Systems Cassel` in `answers.csv`.** The answer key
   had shortened the company name. The score on the 7 tuning articles was 19 of 20 before
-  the correction and 20 of 20 after, for both percentages. The model's output did not change.
+  the correction and 20 of 20 after, for both percentages.
 
 ## 2026-12-31: Chosen by the cloud model while tuning
 
 - **The model answers small questions and the script applies the rules.** It gives the
   project name, developer and town separately, and the script builds the site name. It also
   says what each MW figure measures, whether the site is in the county, and whether the
-  site is a data center at all. Rewording the rules page alone did not fix these mistakes.
+  site is a data center at all.
 - **A description is not a name.** A project name with an ordinary lowercase word, like
   "Acme site in Bath", is replaced by developer plus town. The owner
   kept this rule for the practice run. Known limit: a real name printed with a lowercase

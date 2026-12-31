@@ -4,6 +4,7 @@
 
 * **Update**: Settled the spec, rules and defaults with the owner. Wrote the scorer's tests.
 * **Update**: Added the practice set. Wrote the scorer and extractor, and tuned on 7 articles.
+* **Update**: Final practice run on all 10 articles. It missed the 95% target.
 
 ## 2026-12-30
 

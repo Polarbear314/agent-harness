@@ -4,6 +4,7 @@ When something fails and takes more than one try to fix, add a page here using
 [the page format](../process/write-a-kb-page.md), and list it in this section.
 
 * [Small models skip pages](small-models-skip-pages.md) - A local model answers without opening the page it was told to read, or keeps reading and never answers
+* [Ask small models small questions](ask-small-models-small-questions.md) - A local model keeps breaking extraction rules after they are reworded. Ask it smaller questions and let a script apply the rules.
 
 # Deployment lessons from cc-harness
 
