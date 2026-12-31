@@ -289,6 +289,8 @@ class Capacity(unittest.TestCase):
         text = "It is running. Tovar will expand it from 30 to 340 MW."
         figure = mw("340", "Tovar will expand it from 30 to 340 MW.")
         self.assertEqual(self.row(text, figure, status="operating"), "30")
+        other = mw("340", "It would be big at 340 MW.")
+        self.assertEqual(self.row(text + " It would be big at 340 MW.", other, status="operating"), "30")
         self.assertEqual(self.row(text, figure), "340")
 
     def test_power_supply_is_not_a_size(self):
@@ -349,6 +351,14 @@ class Status(unittest.TestCase):
         given = stage("cancelled", "Tovar withdrew its application.", True, "proposed")
         self.assertEqual(self.status("Tovar withdrew its application.", given), "cancelled")
 
+
+    def test_one_real_piece_of_a_joined_quote_is_enough(self):
+        text = "The hall now being built in Bellhaven is big. It rained."
+        for quote, wanted in (
+                ("The hall now being built in Bellhaven is big. ... Crews are pouring concrete.", "under_construction"),
+                ("The hall is ... Crews are pouring concrete.", ""),
+                ("Crews are pouring concrete in Bellhaven now.", "")):
+            self.assertEqual(self.status(text, stage("under_construction", quote)), wanted, quote)
 
     def test_finished_is_not_running(self):
         text = "Tovar is building four halls. Two are complete and ready for servers."
@@ -460,6 +470,30 @@ class Merge(unittest.TestCase):
                          site("Orrin", "", "Tovar", stage("proposed", "has a plan")))
         self.assertEqual([r[0] for r in rows],
                          ["Tovar Bellhaven", "Quillmark Bellhaven", "Tovar Orrin"])
+
+    def test_partners_in_one_town_are_one_site(self):
+        plan = stage("proposed", "has a plan")
+        both = [site("Bellhaven", "", name, plan) for name in ("Tovar", "Quillmark")]
+        self.assertEqual(len(self.rows(*both)), 2)
+        with unittest.mock.patch.object(self, "TEXT", self.TEXT + " Quillmark and Tovar chose Bellhaven."):
+            self.assertEqual([r[0] for r in self.rows(*both)], ["Tovar Bellhaven"])
+            running = site("Bellhaven", "", "Tovar", stage("operating", "Tovar runs"), [mw("25", "a 25 MW hall")])
+            self.assertEqual(self.rows(running, both[1])[0][1:3], ("operating", "25"))
+            both[0]["project_name"], both[1]["project_name"] = "Fenwick Campus", "Bellhaven"
+            self.assertEqual(len(self.rows(*both)), 2)
+
+    def test_total_is_blank_when_the_site_is_running_but_the_news_is_a_plan(self):
+        given = site("Bellhaven", "", "Tovar", stage("proposed", "Tovar has a plan"),
+                     [mw("40", "a 40 MW hall")], running="Tovar runs a 25 MW hall")
+        self.assertEqual(self.rows(given)[0][1:3], ("operating", ""))
+
+    def test_drops_a_company_paired_with_a_town_it_is_never_named_near(self):
+        far = self.TEXT + " It rained." * 80 + " Voters in Marsh End want new rules."
+        given = site("Marsh End", "", "Tovar", stage("proposed", "has a plan"), why=IN_TURN)
+        with unittest.mock.patch.object(self, "TEXT", far):
+            self.assertEqual(self.rows(given)[0][0], "")
+        with unittest.mock.patch.object(self, "TEXT", far + " Tovar has a plan there."):
+            self.assertEqual(self.rows(given)[0][0], "Tovar Marsh End")
 
     def test_entries_with_no_town_or_developer_stay_apart(self):
         plan = stage("proposed", "has a plan")

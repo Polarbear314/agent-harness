@@ -27,6 +27,7 @@ VALUES = ["status", "capacity_mw", "county"]  # status first, because capacity d
 STATUSES = ["operating", "under_construction", "proposed", "cancelled"]
 CONTEXT = 16384       # tokens
 MAX_GAP = 400         # characters that "..." in a quote may stand for
+NEAR = 500            # characters, about one paragraph
 MAX_CHARS = 30000     # a longer article could push the rules out of the context
 
 TEXT = {"type": "string"}
@@ -210,6 +211,14 @@ def quote_in(quote, text):
     return False
 
 
+def real_part(quote, text):
+    """Return the quote, or its pieces of 5 words or more that are in the article, or ""."""
+    if quote_in(quote, text):
+        return quote
+    pieces = [p.strip() for p in re.split(r"\.{3,}|\u2026", quote)]
+    return " ... ".join(p for p in pieces if len(p.split()) >= 5 and quote_in(p, text))
+
+
 def is_name(phrase):
     """True for "Port of Bath Campus". False for a description, like "Acme site in Bath"."""
     return not any(w.islower() and w not in ("of", "the", "at", "and") for w in phrase.split())
@@ -388,7 +397,9 @@ def clean_figures(site, text):
             dropped.append(f"mw {figure['mw']!r}: no MW in the quote, or it is a power supply")
         else:
             figures.append((covers, value if stated.get(value) else None))
-            figures += [("running now", now) for now, later in growth(figure["quote"]) if later == value]
+            # The article may say "from 30 to 340 MW" in another sentence than the one quoted.
+            figures += [("running now", now) for s in sentences(text)
+                        for now, later in growth(s) if later == value]
     return figures, dropped
 
 
@@ -420,13 +431,14 @@ def clean_status(site, text):
     value = STEPS.get(step, "")
     if not value:
         return "", "" if step in STEPS else f"status {step!r}: not an allowed value"
-    if not quote_in(given["quote"], text):
+    quote = real_part(given["quote"], text)
+    if not quote:
         return "", f"status {value!r}: quote is not in the article"
     if value == "cancelled" and given["on_hold"] and ON_HOLD.search(text):
         before = STEPS.get(given["step_before_hold"], "")
         before = before if before != "cancelled" else ""
         return before, f"status 'cancelled': on hold, so {before or 'blank'}"
-    if value in ("operating", "under_construction") and only_approved(given["quote"]):
+    if value in ("operating", "under_construction") and only_approved(quote):
         return "proposed", f"status {value!r}: the quote only says it was approved"
     return value, ""
 
@@ -509,13 +521,37 @@ def is_subject(site, reply, text):
     return site["role"] in (MAIN, IN_TURN)
 
 
-def group_sites(sites):
-    """Put entries with the same developer and town together: they are one site."""
-    groups = {}
-    for i, site in enumerate(sites):
-        developer, town = flatten(site["developer"]), flatten(site["town"])
-        groups.setdefault((developer, town) if developer and town else i, []).append(site)
-    return list(groups.values())
+def partners(one, other, text):
+    """True if the article names two companies as a pair, like "Acme and Tovar"."""
+    one, other = (re.escape(flatten(s["developer"])) for s in (one, other))
+    return bool(re.search(rf"\b({one} (and|&) {other}|{other} (and|&) {one})\b", flatten(text)))
+
+
+def group_sites(sites, text):
+    """Put entries that are one site together: same town, and same developer or partners."""
+    groups = []
+    for site in sites:
+        town, developer = flatten(site["town"]), flatten(site["developer"])
+        for group in groups:
+            first = group[0]
+            if town and developer and first["developer"] and flatten(first["town"]) == town and (
+                    flatten(first["developer"]) == developer
+                    or not (site["project_name"] and first["project_name"]) and partners(first, site, text)):
+                group.append(site)
+                break
+        else:
+            groups.append([site])
+    return groups
+
+
+def is_linked(site, text):
+    """False if the article never names this site's developer and town near each other."""
+    if site["role"] == MAIN or site["project_name"] or not (site["developer"] and site["town"]):
+        return True
+    text = flatten(text)
+    spots = [[m.start() for m in re.finditer(re.escape(flatten(site[f])), text)]
+             for f in ("developer", "town")]
+    return any(abs(a - b) <= NEAR for a in spots[0] for b in spots[1])
 
 
 def site_name(group, sites, reply, text, county):
@@ -542,7 +578,10 @@ def clean_group(group, sites, reply, text):
         figures.append(found)
     # The furthest stage wins, so a site with any part operating is operating.
     status = next((s for s in STATUSES if s in statuses), "")
-    building = (any(s["another_part_being_built"] for s in group)
+    # If part runs but the news is about a later step, the total includes what does not run yet.
+    building = (any(s["another_part_being_built"] or (s["part_already_running"]["answer"]
+                    and STEPS.get(s["status"]["step"]) in ("proposed", "under_construction"))
+                    for s in group)
                 or "under_construction" in statuses)
     matching = [f for s, found in zip(statuses, figures) if s == status for f in found]
     county = counties.pop() if len(counties) == 1 else ""
@@ -567,7 +606,7 @@ def extract(article, contents, ask):
     sites = [clean_names(s, text) for s in reply["sites"] if is_data_center(s)]
     rows, blanked = [], []
     # Sites the article is not about still help to tell names apart, so they are dropped last.
-    for group in group_sites([s for s in sites if is_subject(s, reply, text)]):
+    for group in group_sites([s for s in sites if is_subject(s, reply, text) and is_linked(s, text)], text):
         row, notes = clean_group(group, sites, reply, text)
         blanked += [f"{row['site']}: {note}" for note in notes]
         if row["site"] and any(row[name] for name in VALUES):

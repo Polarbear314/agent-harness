@@ -35,10 +35,15 @@ the version 2 answers and the scorer's "Facts" lines.
 |---|---|---|
 | Version 1 output | 52.7% (48 of 91) | 71.6% (48 of 67) |
 | Round 1, `89c679c` | 92.9% (52 of 56) | 77.6% (52 of 67) |
+| Round 2, `83d6897` | 87.1% (61 of 70) | 91.0% (61 of 67) |
 
 - **After round 1:** a quote may use "..." between pieces that are close together in the
   article. Finished but not in use is not `operating`. A background site with its own section
   heading counts. The person behind a project is asked for apart from the company.
+- **After round 2, script only, same prompt:** a joined quote counts if one piece of 5 words or
+  more is real. Two companies named as a pair in one town are one site. A company and a town
+  never named near each other are dropped. If part runs and the news is a plan, the total is
+  left blank.
 
 ## 2026-12-31: Bitcoin mining is out, chosen by the owner
 

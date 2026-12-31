@@ -18,6 +18,7 @@
 * **Update**: Wrote the plan for version 2, with a narrower definition of a site. Split off `new-articles-plan.md`.
 * **Update**: Version 2: only sites the article is about, approved means proposed, power supply is not capacity. The scorer pairs close names.
 * **Update**: Version 2 tuning round 1 scored, and its general causes fixed for round 2.
+* **Update**: Version 2 tuning round 2 scored, and script fixes made for round 3, the last one.
 
 ## 2026-12-30
 
