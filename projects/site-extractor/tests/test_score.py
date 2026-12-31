@@ -13,7 +13,7 @@ load_rows(path) -> list of rows
 normalize_name(name) -> str
     Lowercase, keeping only letters and digits. "Acme-Wiscasset, Inc." -> "acmewiscassetinc"
 
-score(answers, output, pair_lone_sites=False) -> dict
+score(answers, output, close_names=False) -> dict
     Pairs an output row with an answer row when article is the same and normalize_name(site)
     is the same. Each answer row pairs with at most one output row, first come first served.
     Skips any row where site and all three values are blank (an article with no sites).
@@ -31,10 +31,14 @@ score(answers, output, pair_lone_sites=False) -> dict
       "names_right"        pairs whose names are the same after normalize_name
       "names_filled"       sites in output
       "names_in_articles"  sites in answers
-    With pair_lone_sites, an article with exactly one site in both answers and output is
-    paired even if the names differ. The wrong name then lowers only the names numbers.
+    With close_names, pair_sites also pairs close names. The wrong name then lowers only
+    the names numbers.
 
-report(answers, output, holdout, pair_lone_sites=False) -> dict
+pair_sites(answers, output, close_names=False) -> dict of output index to answer index
+    With close_names, also pairs two sites in one article if every telling word of one name
+    is in the other, and neither could pair with any other site. It never looks at the facts.
+
+report(answers, output, holdout, close_names=False) -> dict
     holdout is a list of article names. Returns three score() results:
       "all"        every row
       "set_aside"  only rows whose article is in holdout
@@ -48,9 +52,9 @@ Command: python3 src/score.py answers.csv output.csv holdout.txt
       Set-aside articles: correct 1/1 (100.0%), found 1/2 (50.0%)
       Tuning articles: correct 2/3 (66.7%), found 2/3 (66.7%)
     "correct" is right/filled and "found" is right/in_articles.
-    Then, with pair_lone_sites, a "Facts, all articles" and a "Site names, all articles" line
+    Then, with close_names, a "Facts, all articles" and a "Site names, all articles" line
     in the same form for each group: all, set-aside, tuning.
-    Then one line for each unmatched row in "all", output rows first:
+    Then one line for each row that has no pair even with close_names, output rows first:
       Not in answers: a1 | Acme Bath
       Not in output: a2 | Beta Works
 """
@@ -61,7 +65,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.score import load_rows, normalize_name, report, score
+from src.score import load_rows, normalize_name, pair_sites, report, score
 
 SCRIPT = Path(__file__).resolve().parent.parent / "src" / "score.py"
 COLUMNS = ["article", "url", "site", "capacity_mw", "status", "county"]
@@ -166,33 +170,61 @@ class Score(unittest.TestCase):
         self.assertEqual(result["unmatched_output"], [("a1", "Acme Bath")])
 
 
-class LoneSites(unittest.TestCase):
-    def test_wrong_name_does_not_cost_the_facts(self):
-        answers = [row("a1", "Fenwick Campus", "40", "operating", "Larch")]
-        output = [row("a1", "Tovar Bellhaven", "40", "proposed", "Larch")]
-        r = score(answers, output, pair_lone_sites=True)
+class CloseNames(unittest.TestCase):
+    def pairs(self, answers, output):
+        """Names only, so the rows have different facts and pairing cannot use them."""
+        found = pair_sites([row("a1", n, "1") for n in answers],
+                           [row("a1", n, "2") for n in output], close_names=True)
+        return {output[o]: answers[a] for o, a in found.items()}
+
+    def test_pairs_a_longer_and_a_shorter_name(self):
+        for answer, output in (("Tovar Bellhaven", "Tovar"),
+                               ("Tovar Corp. Heron Lake", "Heron Lake"),
+                               ("Tovar Group LLC Bellhaven", "Tovar Group Bellhaven"),
+                               ("Tovar Bellhaven", "Tovar and Quillmark Development Bellhaven"),
+                               ("Fenwick", "Fenwick Data Center Campus"),
+                               ("Project Juniper", "Juniper"),
+                               ("O\u2019Dell Orrin", "O'Dell Orrin Campus"),
+                               ("Data Quill Orrin", "DataQuill Orrin"),
+                               ("DataQuill Orrin", "Data Quill"),
+                               ("Acme Bellhaven", "Unnamed Bellhaven")):
+            self.assertEqual(self.pairs([answer], [output]), {output: answer})
+
+    def test_does_not_pair_different_names(self):
+        for answer, output in (("Tovar Bellhaven", "Tovar Orrin"),
+                               ("Tovar Digital Realty Bellhaven", "Tovar Digital Realty Orrin"),
+                               ("Tovar North Bellhaven", "Tovar South Bellhaven"),
+                               ("Tovar Campus 1", "Tovar Campus 10"),
+                               ("Project Marshbank", "Data Bank"),
+                               ("Fenwick Campus", "Tovar Bellhaven"),
+                               ("Fenwick Data Center", "The Data Center"),
+                               ("Tovar Bellhaven", "Quillmark Bellhaven")):
+            self.assertEqual(self.pairs([answer], [output]), {}, (answer, output))
+
+    def test_does_not_pair_when_unsure(self):
+        two = ["Tovar Bellhaven", "Tovar Orrin"]
+        self.assertEqual(self.pairs(two, ["Tovar"]), {})
+        self.assertEqual(self.pairs(["Tovar"], two), {})
+        # One of the two is already paired exactly, but the short name could still mean it.
+        self.assertEqual(self.pairs(two, ["Tovar Orrin", "Tovar"]), {"Tovar Orrin": "Tovar Orrin"})
+
+    def test_exact_name_wins_and_each_site_pairs_once(self):
+        self.assertEqual(self.pairs(["Tovar Orrin"], ["Tovar", "Tovar Orrin"]),
+                         {"Tovar Orrin": "Tovar Orrin"})
+        found = pair_sites([row("a1", "Tovar Orrin")], [row("a1", "Tovar Orrin")] * 2, True)
+        self.assertEqual(found, {0: 0})
+
+    def test_other_article_does_not_pair(self):
+        self.assertEqual(pair_sites([row("a1", "Tovar Orrin")], [row("a2", "Tovar")], True), {})
+
+    def test_a_close_name_does_not_cost_the_facts(self):
+        answers = [row("a1", "Tovar Bellhaven", "40", "operating", "Larch")]
+        output = [row("a1", "Tovar", "40", "proposed", "Larch")]
+        r = score(answers, output, close_names=True)
         self.assertEqual((r["right"], r["filled"], r["in_articles"]), (2, 3, 3))
         self.assertEqual((r["names_right"], r["names_filled"], r["names_in_articles"]), (0, 1, 1))
         strict = score(answers, output)
         self.assertEqual((strict["right"], strict["filled"], strict["in_articles"]), (0, 3, 3))
-
-    def test_right_name_counts_as_right(self):
-        rows = [row("a1", "Fenwick Campus", "40")]
-        r = score(rows, [row("a1", "FENWICK campus", "40")], pair_lone_sites=True)
-        self.assertEqual((r["names_right"], r["names_filled"], r["names_in_articles"]), (1, 1, 1))
-
-    def test_two_sites_in_either_file_still_need_matching_names(self):
-        one = [row("a1", "Fenwick Campus", "40")]
-        two = [row("a1", "Tovar Bellhaven", "40"), row("a1", "Tovar Orrin", "60")]
-        r = score(one, two, pair_lone_sites=True)
-        self.assertEqual((r["right"], r["filled"], r["in_articles"]), (0, 2, 1))
-        self.assertEqual((r["names_right"], r["names_filled"], r["names_in_articles"]), (0, 2, 1))
-        r = score(two, one, pair_lone_sites=True)
-        self.assertEqual((r["right"], r["filled"], r["in_articles"]), (0, 1, 2))
-
-    def test_an_article_with_no_sites_does_not_pair(self):
-        r = score([row("a1")], [row("a1", "Fenwick Campus", "40")], pair_lone_sites=True)
-        self.assertEqual((r["right"], r["filled"], r["names_filled"]), (0, 1, 1))
 
 
 ANSWERS = [

@@ -28,6 +28,12 @@ The answers for the 32 are AI-checked only, not human-verified. Details are in
 [test on 32 new articles](new-articles-test.md). The earlier tests, and the comparison with
 Claude, are in [final test](final-test.md). A person should check every row, names included.
 
+## Version 2, in progress
+
+On branch `site-extractor-v2`. It reports only the site or sites an article is about, and the
+scorer now pairs close site names. The plan is in [decisions](decisions.md). The scores above
+are for version 1 and a wider definition, so do not compare them with version 2.
+
 ## Next
 
 Nothing, unless the owner decides to improve the tool. Task 9 in [tasks](tasks.md) has been

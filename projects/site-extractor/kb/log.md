@@ -16,6 +16,7 @@
 * **Update**: Scored the test on 32 new real articles. It missed both targets.
 * **Update**: Made that result the current one in the READMEs and handoff, and added what went wrong.
 * **Update**: Wrote the plan for version 2, with a narrower definition of a site. Split off `new-articles-plan.md`.
+* **Update**: Version 2: only sites the article is about, approved means proposed, power supply is not capacity. The scorer pairs close names.
 
 ## 2026-12-30
 

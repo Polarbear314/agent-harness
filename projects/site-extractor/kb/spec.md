@@ -16,8 +16,8 @@ A person reviews the output before anyone uses it.
 
 ## What it does
 
-Reads article text files from a private folder outside this repo. Writes one row per
-site with the columns `article,url,site,capacity_mw,status,county`. The
+Reads article text files from a private folder outside this repo. Writes one row for each
+site the article is about, not for background sites, with the columns `article,url,site,capacity_mw,status,county`. The
 [extraction rules](extraction-rules.md) define every field.
 
 ## What done looks like
@@ -30,8 +30,8 @@ Scored against `answers.csv`, which the owner fills in by hand from 10 articles:
 - Both targets apply to facts only: capacity, status and county. These are the scorer's
   "Facts" lines. Site names and the strict score are reported beside them, with no pass
   mark. In the strict score, a wrong site name also loses that site's facts.
-- Site names are compared ignoring capital letters and punctuation. Names that do not
-  match are listed for the owner to check by hand.
+- Site names are compared ignoring capital letters and punctuation. For the "Facts" lines,
+  close names are paired too, using names only. Names with no pair are listed for the owner.
 - No article text is in the repo.
 
 The owner picks the 3 set-aside articles and lists them in `holdout.txt` before any tuning

@@ -8,18 +8,19 @@ timestamp: "2026-12-31"
 
 # Extraction rules
 
-Use only what the article says. Never guess. If it does not clearly say, leave the
-field blank. A blank is fine. A wrong value is not.
+Use only what the article says. If it does not clearly say, leave the field blank. A blank
+is fine. A wrong value is not.
 
 ## Which sites get a row
 
-- One row per data center site, if the article gives its capacity, status or county.
-- Skip a site that is only mentioned.
+- One row for the site, or each site, the article is about, if it gives the capacity,
+  status or county. In a roundup, every site it reports on counts.
+- Skip a site mentioned only as background, as a comparison, or as another project of the
+  same company, even if the article gives its size or status.
 - Several buildings on one campus are one site. So are entries with the same developer and
-  town. If any part is operating, the site is operating.
+  town.
 - Skip company-wide and statewide totals.
-- Skip Bitcoin and other cryptocurrency mining sites, even if the article calls one a data
-  center.
+- Skip Bitcoin and other crypto mines, even if called a data center.
 
 ## site
 
@@ -36,7 +37,7 @@ Use the first of these that the article gives:
 
 ## status
 
-Use one of these four values, or leave it blank. Never use `rumored` or `unknown`.
+Use one of these four values, or leave it blank.
 
 | Value | Use when the site is |
 |---|---|
@@ -46,7 +47,9 @@ Use one of these four values, or leave it blank. Never use `rumored` or `unknown
 | `cancelled` | Withdrawn or rejected, or the article says the project is over |
 
 A project that is paused or on hold keeps its last clear stage, even if a company has left it.
-If one phase is operating while another is being built, the status is `operating`.
+If one phase is operating while another is planned or being built, the status is `operating`.
+Approved, permitted, rezoned or given final approval is `proposed`, unless the article says
+building has started or the site is running.
 
 ## capacity_mw
 
@@ -61,24 +64,25 @@ Write a plain number in MW, with no unit. Pick the number that matches the statu
 - Only one total, not split by phase: use that total. Exception: if one phase is operating
   while another is being built, leave a combined total blank.
 - GW: multiply by 1,000. `1.2 GW` is `1200`.
-- `up to 300 MW` is `300`. `about`, `around` or `roughly 100 MW` is `100`.
+- `up to 300 MW` is `300`. `about 100 MW` is `100`.
 - `at least` or `more than 100 MW`: leave it blank. The real number is unknown.
 - A range, such as `200 to 300 MW`: leave it blank.
-- First check what the MW measures. MW of a power plant, substation or grid connection is
-  not the site's capacity, even if it only serves that site. Leave capacity blank, unless
-  the article says it is the data center's own capacity or demand.
-- Not clear which number matches the status, or two could match: leave it blank.
-- Never work out MW from square feet, cost or number of buildings.
+- First check what the MW measures. MW of a power plant, on-site generation, or power
+  secured from a utility or the grid is never the site's capacity, even if it only serves
+  that site. MW the data center itself will use or offer does count.
+- Two numbers could match the status: leave it blank.
+- Never work out MW from square feet, cost or buildings.
 
 ## county
 
 Fill it in only if the article says the site is in that county. Never work it out from the
-town. A county that is nearby, or that is named for another reason, does not count.
+town. A county that is nearby, or that is named for another reason, does not count. If the
+site is in two counties, leave it blank.
 Write the name without the word "County": `Lincoln`.
 
 ## Example
 
-This article is made up:
+Made up:
 
 > Acme has begun building the 100 MW first phase of its Wiscasset data center. The
 > campus could reach 500 MW. Acme also runs a site in Bath.
@@ -86,7 +90,6 @@ This article is made up:
 | site | capacity_mw | status | county |
 |---|---|---|---|
 | Acme Wiscasset | 100 | under_construction | |
-| Acme Bath | | operating | |
 
 Phase one is being built, so capacity is 100, not 500. County is blank because the
-article never states it. Bath gets a row because the article gives its status.
+article never states it. Bath gets no row: it is only another site of the same company.

@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.extract import (REPO, extract, facility_names, instructions, pick_capacity, quote_in, run,
-                         stated_mw)
+from src.extract import (IN_TURN, MAIN, REPO, extract, facility_names, instructions, pick_capacity,
+                         quote_in, run, stated_mw)
 
 ARTICLE = """https://example.com/a1
 Acme has begun building the 100 MW first phase of its Wiscasset data center.
@@ -23,8 +23,15 @@ def fact(value="", quote="", **extra):
     return {"value": value, "quote": quote, **extra}
 
 
+STEP = {"operating": "operating: running now", "under_construction": "under_construction: being built now",
+        "proposed": "proposed: planned, or waiting for a decision",
+        "cancelled": "cancelled: withdrawn, rejected or over", "": "not stated"}
+COMPANY, PASSING = "another project of the same company", "background, comparison or passing mention"
+
+
 def stage(value="", quote="", on_hold=False, before=""):
-    return fact(value, quote, on_hold=on_hold, stage_before_hold=before)
+    return {"step": STEP.get(value, value), "quote": quote, "on_hold": on_hold,
+            "step_before_hold": STEP[before]}
 
 
 def mw(value, quote="100 MW", covers="full total"):
@@ -37,8 +44,9 @@ def county(value="", quote="in Lincoln County", site_is_in_it=True):
 
 def site(town="Wiscasset", project_name="", developer="Acme", status=None, figures=(),
          county_=None, kind="data center", place="", role="builds, plans or runs it",
-         building=False):
-    return {"kind": kind, "project_name": project_name, "developer": developer,
+         building=False, why=MAIN, running=""):
+    return {"role": why, "part_already_running": {"quote": running, "answer": bool(running)},
+            "kind": kind, "project_name": project_name, "developer": developer,
             "developer_role": role, "town": town, "place": place, "status": status or stage(),
             "another_part_being_built": building, "mw_figures": list(figures),
             "county": county_ or county()}
@@ -47,9 +55,15 @@ def site(town="Wiscasset", project_name="", developer="Acme", status=None, figur
 BUILDING = stage("under_construction", "has begun building")
 
 
+def reply_with(sites, listed=("x",), covers="several sites in turn", shared=("", "")):
+    return json.dumps({"article_is_about": "", "covers": covers, "data_centers": list(listed),
+                       "shared_county": {"value": shared[0], "quote": shared[1]},
+                       "sites": list(sites)})
+
+
 def fake(*sites):
     listed = [f"{s['developer']} {s['town']}" for s in sites]
-    return lambda system, text: json.dumps({"data_centers": listed, "sites": list(sites)})
+    return lambda system, text: reply_with(sites, listed)
 
 
 class Extract(unittest.TestCase):
@@ -96,9 +110,10 @@ class Extract(unittest.TestCase):
         for text, wanted in (("Tovar runs a Bitcoin mining facility in Orrin.", ""),
                              ("Tovar runs a crypto-mining data center in Orrin.", ""),
                              ("Tovar runs a cryptocurrency mine in Orrin.", ""),
-                             ("Tovar runs a data center in Orrin for a bitcoin exchange.", "Tovar Orrin")):
-            reply = json.dumps({"data_centers": ["x"], "sites": [
-                site("Orrin", "", "Tovar", stage("operating", text))]})
+                             ("Tovar runs a data center in Orrin for a bitcoin exchange.", "Tovar Orrin"),
+                             ("Tovar, a cryptocurrency mining company, runs a data center in Orrin.", "Tovar Orrin"),
+                             ("Tovar runs a hall in Orrin that is moving from Bitcoin mining to AI.", "Tovar Orrin")):
+            reply = reply_with([site("Orrin", "", "Tovar", stage("operating", text))])
             rows = extract("a1", "https://example.com/a1\n" + text, lambda *_: reply)[0]
             self.assertEqual(rows[0]["site"], wanted, text)
 
@@ -124,7 +139,7 @@ class Extract(unittest.TestCase):
     def test_model_gets_the_rules_and_not_the_url(self):
         seen = []
         extract("a1", ARTICLE, lambda system, text: seen.append((system, text)) or 
-                '{"data_centers": [], "sites": []}')
+                reply_with([], []))
         self.assertIn("# Extraction rules", seen[0][0])
         self.assertNotIn("timestamp:", instructions())
         self.assertNotIn("example.com", seen[0][1])
@@ -153,7 +168,7 @@ class Quotes(unittest.TestCase):
 class FacilityNames(unittest.TestCase):
     def name(self, text, *sites, listed=None):
         listed = listed or [f"{s['developer']} {s['town']}" for s in sites]
-        reply = json.dumps({"data_centers": listed, "sites": list(sites)})
+        reply = reply_with(sites, listed)
         rows, _, _ = extract("a1", "https://example.com/a1\n" + text, lambda *_: reply)
         return [r["site"] for r in rows]
 
@@ -225,6 +240,11 @@ class Capacity(unittest.TestCase):
         for status in ("operating", "under_construction", "proposed", "cancelled", ""):
             self.assertEqual(pick_capacity(status, [(self.TOTAL, 1200.0)]), "1200", status)
 
+    def test_running_means_the_first_phase_when_nothing_runs_yet(self):
+        figures = [(self.RUNNING, 25.0), (self.TOTAL, 160.0)]
+        self.assertEqual(pick_capacity("under_construction", figures), "25")
+        self.assertEqual(pick_capacity("proposed", figures), "160")
+
     def test_combined_total_is_blank_when_part_is_still_being_built(self):
         self.assertEqual(pick_capacity("operating", [(self.TOTAL, 160.0)], True), "")
         self.assertEqual(
@@ -245,12 +265,29 @@ class Capacity(unittest.TestCase):
                 ("between 200 and 300 MW", {300: False}),
                 ("200 MW to 300 MW", {200: False, 300: False}),
                 ("40 MW now and 90 MW later", {40: True, 90: True}),
+                ("one megawatt of computing", {1: True}), ("ten 90 MW halls", {90: True}),
+                ("grow the campus from 30 to 340 megawatts", {30: True, 340: True}),
+                ("a range from 30 to 340 megawatts", {340: False}),
                 ("90 acres", {})):
             self.assertEqual(stated_mw(quote), wanted, quote)
 
+    def test_power_supply_is_not_a_size(self):
+        for quote in ("a 90 MW gas plant", "90 megawatts of on-site power generation",
+                      "turbines that generate up to 90 MW", "a 90MW natural gas power plant",
+                      "It has secured 90 MW of capacity.", "90 MW from the grid",
+                      "90MW of capacity from local utility Lark Power", "a 90-megawatt transmission request",
+                      "The plan is to provide up to 90 megawatts of power at the site."):
+            self.assertEqual(stated_mw(quote), {}, quote)
+        for quote in ("a 90 MW data center", "It would use 90 megawatts of electricity.",
+                      "It would draw about 90 megawatts of power.", "a 90 MW data center and gas plant",
+                      "It will deliver up to 90 MW of data center capacity.",
+                      "It secured approval for a 90 MW campus.", "It will provide 90 MW of computing."):
+            self.assertEqual(stated_mw(quote), {90: True}, quote)
+        self.assertEqual(stated_mw("90 MW of data center capacity from a new 75 MW gas plant"), {90: True})
+
     def row(self, text, *figures, status="proposed"):
         given = site("Bellhaven", "", "Tovar", stage(status, "Tovar"), figures)
-        reply = json.dumps({"data_centers": ["Tovar Bellhaven"], "sites": [given]})
+        reply = reply_with([given], ["Tovar Bellhaven"])
         text = f"https://example.com/a1\nTovar in Bellhaven. {text}"
         return extract("a1", text, lambda *_: reply)[0][0]["capacity_mw"]
 
@@ -258,6 +295,10 @@ class Capacity(unittest.TestCase):
         self.assertEqual(self.row("It is 1.2 GW.", mw("1200", "It is 1.2 GW.")), "1200")
         self.assertEqual(self.row("It is 1.2 GW.", mw("1.2", "It is 1.2 GW.")), "1200")
         self.assertEqual(self.row("It is 90 MW.", mw("95", "It is 90 MW.")), "")
+        # The quote is real but has no size, so the script looks for the size in the article.
+        self.assertEqual(self.row("It is big. It is 90 MW.", mw("90", "It is big.")), "90")
+        self.assertEqual(self.row("It is big. It is 90 MW.", mw("95", "It is big.")), "")
+        self.assertEqual(self.row("It is big. A 90 MW gas plant is near.", mw("90", "It is big.")), "")
         self.assertEqual(self.row("It is 90 MW.", mw("95", "It is 95 MW.")), "")
         self.assertEqual(self.row("It is 90 acres.", mw("90", "It is 90 acres.")), "")
         self.assertEqual(self.row("It needs at least 90 MW.", mw("90", "at least 90 MW")), "")
@@ -270,9 +311,8 @@ class Capacity(unittest.TestCase):
 
 
 class Status(unittest.TestCase):
-    def status(self, text, given):
-        reply = json.dumps({"data_centers": ["x"], "sites": [
-            site("Bellhaven", "", "Tovar", given, [mw("90", "90 MW")])]})
+    def status(self, text, given, running=""):
+        reply = reply_with([site("Bellhaven", "", "Tovar", given, [mw("90", "90 MW")], running=running)])
         text = f"https://example.com/a1\n90 MW in Bellhaven for Tovar. {text}"
         return extract("a1", text, lambda *_: reply)[0][0]["status"]
 
@@ -288,13 +328,85 @@ class Status(unittest.TestCase):
         self.assertEqual(self.status("Tovar withdrew its application.", given), "cancelled")
 
 
+    def test_approved_is_proposed(self):
+        for text in ("The council approved the plan.", "Tovar won final approval for its hall.",
+                     "The county rezoned the land.", "The board voted to permit the hall."):
+            for value in ("operating", "under_construction"):
+                self.assertEqual(self.status(text, stage(value, text)), "proposed", text)
+            self.assertEqual(self.status(text, stage("proposed", ""), running=text), "", text)
+        self.assertEqual(self.status("It got approval.", stage("proposed: approved, but not being built yet",
+                                                               "It got approval.")), "proposed")
+
+    def test_approved_and_started_keeps_its_step(self):
+        text = "Tovar began construction after the council approved the plan."
+        self.assertEqual(self.status(text, stage("under_construction", text)), "under_construction")
+        text = "The hall, approved last year, is now running."
+        self.assertEqual(self.status(text, stage("operating", text)), "operating")
+
+    def test_a_running_part_makes_the_site_operating(self):
+        text = "Tovar plans to expand. The hall now holds servers for clients."
+        given = stage("proposed", "Tovar plans to expand.")
+        self.assertEqual(self.status(text, given), "proposed")
+        self.assertEqual(self.status(text, given, "The hall now holds servers for clients."), "operating")
+        self.assertEqual(self.status(text, given, "The hall is full."), "proposed")
+
+
+class Subject(unittest.TestCase):
+    TEXT = ("https://example.com/a1\nTovar has a plan in Bellhaven. Tovar has a plan in Orrin. "
+            "Quillmark has a plan in Fenwick.")
+
+    def names(self, *roles, covers="one site"):
+        towns = (("Tovar", "Bellhaven"), ("Tovar", "Orrin"), ("Quillmark", "Fenwick"))
+        sites = [site(town, "", name, stage("proposed", "has a plan"), why=why)
+                 for (name, town), why in zip(towns, roles)]
+        reply = reply_with(sites, [s["town"] for s in sites], covers)
+        return [r["site"] for r in extract("a1", self.TEXT, lambda *_: reply)[0]]
+
+    def test_keeps_only_the_site_the_article_is_about(self):
+        self.assertEqual(self.names(MAIN, COMPANY, PASSING), ["Tovar Bellhaven"])
+        self.assertEqual(self.names(MAIN, IN_TURN, PASSING), ["Tovar Bellhaven"])
+
+    def test_keeps_every_site_a_roundup_reports_on(self):
+        self.assertEqual(self.names(IN_TURN, IN_TURN, PASSING, covers="several sites in turn"),
+                         ["Tovar Bellhaven", "Tovar Orrin"])
+        self.assertEqual(self.names(MAIN, COMPANY, IN_TURN, covers="several sites in turn"),
+                         ["Tovar Bellhaven", "Quillmark Fenwick"])
+
+    def test_only_background_gives_no_site(self):
+        self.assertEqual(self.names(COMPANY, PASSING), [""])
+
+
+class SharedCounty(unittest.TestCase):
+    def county(self, text, shared, own=None):
+        reply = reply_with([site("Bellhaven", "", "Tovar", stage("proposed", "has a plan"),
+                                 county_=own)], shared=shared)
+        text = f"https://example.com/a1\nTovar has a plan in Bellhaven. {text}"
+        return extract("a1", text, lambda *_: reply)[0][0]["county"]
+
+    def test_used_when_the_site_has_no_county_of_its_own(self):
+        text = "Three data centers are planned in Larch County."
+        self.assertEqual(self.county(text, ("Larch", text)), "Larch")
+        self.assertEqual(self.county(text, ("Larch County", text)), "Larch")
+        self.assertEqual(self.county(text, ("Birch", text)), "")
+        self.assertEqual(self.county(text, ("Larch", "Larch County has three data centers.")), "")
+        own = county("Alder", "one is in Alder County")
+        self.assertEqual(self.county(text + " Only one is in Alder County.", ("Larch", text), own), "Alder")
+
+    def test_a_site_in_two_counties_is_blank(self):
+        own = county("Larch", "in Larch County")
+        for text, wanted in (("The site is in Larch and Alder counties.", ""),
+                             ("The campus is in Alder and Larch Counties.", ""),
+                             ("Local news for Alder and Larch Counties.", "Larch")):
+            self.assertEqual(self.county("It is in Larch County. " + text, ("", ""), own), wanted, text)
+
+
 class Merge(unittest.TestCase):
     TEXT = ("https://example.com/a1\nTovar runs a 25 MW hall in Bellhaven, in Larch County. "
             "Tovar is building a 40 MW hall in Bellhaven. Quillmark has a plan in Bellhaven. "
             "Tovar has a plan in Orrin. The Fenwick Campus is full.")
 
     def rows(self, *sites):
-        reply = json.dumps({"data_centers": [s["town"] for s in sites], "sites": list(sites)})
+        reply = reply_with(sites, [s["town"] for s in sites])
         return [(r["site"], r["status"], r["capacity_mw"], r["county"])
                 for r in extract("a1", self.TEXT, lambda *_: reply)[0]]
 
@@ -325,8 +437,7 @@ class Names(unittest.TestCase):
             "Tovar has a plan for Orrin Industrial Park, off Fenwick Business Park.")
 
     def name(self, **given):
-        reply = json.dumps({"data_centers": ["x"], "sites": [
-            site(status=stage("proposed", "has a plan"), **given)]})
+        reply = reply_with([site(status=stage("proposed", "has a plan"), **given)])
         return extract("a1", self.TEXT, lambda *_: reply)[0][0]["site"]
 
     def test_owner_is_not_the_developer(self):
@@ -337,8 +448,7 @@ class Names(unittest.TestCase):
         text = "https://example.com/a1\nTovar has a plan for Sorrel Business Park in Alder County."
         for place, wanted in (("Sorrel Business Park", "Tovar Sorrel Business Park"),
                               ("", "Tovar Alder County")):
-            reply = json.dumps({"data_centers": ["x"], "sites": [
-                site("Alder", "", "Tovar", stage("proposed", "has a plan"), place=place)]})
+            reply = reply_with([site("Alder", "", "Tovar", stage("proposed", "has a plan"), place=place)])
             self.assertEqual(extract("a1", text, lambda *_: reply)[0][0]["site"], wanted)
 
     def test_park_is_a_place(self):

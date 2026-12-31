@@ -7,10 +7,12 @@ Usage: python3 src/score.py answers.csv output.csv holdout.txt
 "found" is the share of values in the answers that were filled in right (target: 80%).
 
 The first three lines are the strict score: a site whose name is wrong gets no credit for
-its facts. The "Facts" and "Site names" lines score the two separately. For those, an
-article with one site in both files is paired even if the names differ.
+its facts. The "Facts" and "Site names" lines score the two separately. For those, sites in
+the same article with close names are paired too, such as "Acme" and "Acme Wiscasset". Pairing
+looks only at names, never at the facts. If more than one pairing is possible, none is made.
 """
 import csv
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -26,6 +28,31 @@ def load_rows(path):
 
 def normalize_name(name):
     return "".join(c for c in name.lower() if c.isalnum())
+
+
+# Words that do not tell one site from another.
+COMMON = set("""a an and at by co company corp corporation of in inc llc lp ltd near the unnamed
+    data center centers centre campus complex facility site project development developers
+    group hub park tech technology business industrial township county city town""".split())
+
+
+def words(name):
+    return re.findall(r"[^\W_]+", re.sub("['\u2018\u2019]", "", name.lower()))
+
+
+def close(one, other):
+    """True if every word of one name that tells sites apart is in the other."""
+    def inside(short, long):
+        # "Data Quill" and "DataQuill" are the same, so neighbors are also tried joined up.
+        pairs = list(zip(short, short[1:]))
+        there = set(long) | {a + b for a, b in zip(long, long[1:])}
+        telling = [w for w in short if w not in COMMON]
+        return bool(telling) and all(
+            w in there or any(w in pair and "".join(pair) in long for pair in pairs)
+            for w in telling)
+
+    one, other = words(one), words(other)
+    return inside(one, other) or inside(other, one)
 
 
 def cell(row, column):
@@ -49,24 +76,36 @@ def percent(part, whole):
     return 100 * part / whole if whole else None
 
 
-def lone_sites(answers, output):
-    """Articles with exactly one site in both files."""
-    counts = [Counter(r["article"] for r in rows) for rows in (answers, output)]
-    return {a for a in counts[0] if counts[0][a] == counts[1][a] == 1}
+def pair_sites(answers, output, close_names=False):
+    """Return {output index: answer index}. Each site is paired at most once."""
+    pairs, unpaired = {}, list(range(len(answers)))
+    for o, row in enumerate(output):
+        a = next((a for a in unpaired if key(answers[a]) == key(row)), None)
+        if a is not None:
+            pairs[o] = a
+            unpaired.remove(a)
+    if not close_names:
+        return pairs
+    # Sites already paired still count as possible matches, so a name that could mean two
+    # sites is left unpaired.
+    fits = [(o, a) for o, row in enumerate(output) for a, answer in enumerate(answers)
+            if row["article"] == answer["article"] and close(row["site"], answer["site"])]
+    outputs, answered = Counter(o for o, _ in fits), Counter(a for _, a in fits)
+    for o, a in fits:
+        if o not in pairs and a in unpaired and outputs[o] == answered[a] == 1:
+            pairs[o] = a
+    return pairs
 
 
-def score(answers, output, pair_lone_sites=False):
+def score(answers, output, close_names=False):
     # A row with nothing but article and url means the article has no sites.
     answers, output = ([r for r in rows if any(cell(r, c) for c in ["site", *VALUES])]
                        for rows in (answers, output))
-    lone = lone_sites(answers, output) if pair_lone_sites else set()
-    unpaired = list(answers)
+    pairs = pair_sites(answers, output, close_names)
     filled = right = names_right = 0
     unmatched_output = []
-    for row in output:
-        i = next((i for i, a in enumerate(unpaired) if key(a) == key(row)
-                  or (a["article"] == row["article"] and row["article"] in lone)), None)
-        answer = None if i is None else unpaired.pop(i)
+    for o, row in enumerate(output):
+        answer = answers[pairs[o]] if o in pairs else None
         if answer is None:
             unmatched_output.append((row["article"], row["site"]))
         else:
@@ -83,20 +122,21 @@ def score(answers, output, pair_lone_sites=False):
         "names_right": names_right, "names_filled": len(output),
         "names_in_articles": len(answers),
         "unmatched_output": unmatched_output,
-        "unmatched_answers": [(a["article"], a["site"]) for a in unpaired],
+        "unmatched_answers": [(r["article"], r["site"]) for a, r in enumerate(answers)
+                              if a not in pairs.values()],
     }
 
 
-def report(answers, output, holdout, pair_lone_sites=False):
+def report(answers, output, holdout, close_names=False):
     unknown = set(holdout) - {r["article"] for r in answers}
     if unknown:
         raise ValueError(f"set-aside articles with no answers: {', '.join(sorted(unknown))}")
 
     def group(inside):
         return score(*([r for r in rows if (r["article"] in holdout) == inside]
-                       for rows in (answers, output)), pair_lone_sites)
+                       for rows in (answers, output)), close_names)
 
-    return {"all": score(answers, output, pair_lone_sites), "set_aside": group(True), "tuning": group(False)}
+    return {"all": score(answers, output, close_names), "set_aside": group(True), "tuning": group(False)}
 
 
 def show(value):
@@ -114,7 +154,7 @@ def main():
     holdout = Path(sys.argv[3]).read_text(encoding="utf-8").split("\n")
     given = (load_rows(sys.argv[1]), load_rows(sys.argv[2]),
              [name.strip() for name in holdout if name.strip()])
-    result, separate = report(*given), report(*given, pair_lone_sites=True)
+    result, separate = report(*given), report(*given, close_names=True)
     for name, label in GROUPS:
         r = result[name]
         line(f"{label} articles", r["right"], r["filled"], r["in_articles"])
@@ -123,9 +163,10 @@ def main():
         line(f"Facts, {label.lower()} articles", r["right"], r["filled"], r["in_articles"])
         line(f"Site names, {label.lower()} articles",
              r["names_right"], r["names_filled"], r["names_in_articles"])
-    for article, site in result["all"]["unmatched_output"]:
+    # Sites that still have no pair after close names are paired.
+    for article, site in separate["all"]["unmatched_output"]:
         print(f"Not in answers: {article} | {site}")
-    for article, site in result["all"]["unmatched_answers"]:
+    for article, site in separate["all"]["unmatched_answers"]:
         print(f"Not in output: {article} | {site}")
 
 
