@@ -1,0 +1,50 @@
+---
+type: "Reference"
+title: "Site Extractor spec"
+description: "Who it is for, what done looks like, what is out of scope."
+tags: ["spec"]
+timestamp: "2026-12-31"
+---
+
+# Spec
+
+## Who it is for
+
+The owner of DataCenter Lens, who needs data center facts from public news articles.
+The local model `qwen3.5:9b`, run through Ollama, does the extraction.
+A person reviews the output before anyone uses it.
+
+## What it does
+
+Reads article text files from a private folder outside this repo. Writes one row per
+site with the columns `article,url,site,capacity_mw,status,county`. The
+[extraction rules](extraction-rules.md) define every field.
+
+## What done looks like
+
+Scored against `answers.csv`, which the owner fills in by hand from 10 articles:
+
+- At least 95% of the values the model fills in match the owner's answers.
+- At least 80% of the values that are in the articles get filled in correctly.
+- Both numbers are reported for all 10 articles, and separately for the 3 set aside.
+- Site names are compared ignoring capital letters and punctuation. Names that do not
+  match are listed for the owner to check by hand.
+- No article text is in the repo.
+
+The owner picks the 3 set-aside articles and lists them in `holdout.txt` before any tuning
+starts. Their numbers are reported, but the owner has not set a separate target for them.
+
+## Out of scope
+
+- Guessing or calculating a value the article does not state
+- The statuses `rumored` and `unknown`
+- Company-wide and statewide totals
+- Downloading articles. The owner saves them by hand.
+- Getting results into DataCenter Lens, for now
+
+## Tasks that repeat
+
+- Run the extractor on a folder of new articles.
+- Score the model again after any change to the rules, prompt or model.
+
+How often new articles arrive is not known yet. No current task depends on it.

@@ -1,0 +1,82 @@
+---
+type: "Policy"
+title: "Extraction rules"
+description: "How to turn one news article into rows of site, capacity, status and county."
+tags: ["format", "prompting"]
+timestamp: "2026-12-31"
+---
+
+# Extraction rules
+
+Use only what the article says. Never guess. If it does not clearly say, leave the
+field blank. A blank is fine. A wrong value is not.
+
+## Which sites get a row
+
+- One row per data center site, if the article gives its capacity, status or county.
+- Skip a site that is only mentioned.
+- Several buildings on one campus are one site.
+- Skip company-wide and statewide totals.
+
+## site
+
+Use the first of these that the article gives:
+
+1. The project or campus name
+2. The developer plus the town: `Acme Wiscasset`
+3. `Unnamed` plus the town: `Unnamed Wiscasset`
+
+## status
+
+Use one of these four values, or leave it blank. Never use `rumored` or `unknown`.
+
+| Value | Use when the site is |
+|---|---|
+| `operating` | Running now |
+| `under_construction` | Being built now |
+| `proposed` | Planned, or approved but not yet being built |
+| `cancelled` | Cancelled, withdrawn or rejected |
+
+A paused project keeps its last clear stage. If one phase is operating while another is
+being built, the status is `operating`.
+
+## capacity_mw
+
+Write a plain number in MW, with no unit. Pick the number that matches the status:
+
+| Status | Record |
+|---|---|
+| `operating` | What is running now |
+| `under_construction` | What is being built now |
+| `proposed` or `cancelled` | The full total proposed |
+
+- Only one total, not split by phase: use that total. Exception: if one phase is operating
+  while another is being built, leave a combined total blank.
+- GW: multiply by 1,000. `1.2 GW` is `1200`.
+- `up to 300 MW` is `300`. `about`, `around` or `roughly 100 MW` is `100`.
+- `at least` or `more than 100 MW`: leave it blank. The real number is unknown.
+- A range, such as `200 to 300 MW`: leave it blank.
+- MW of a power plant, substation or grid connection: leave it blank, unless the article
+  says it is the data center's own capacity or demand.
+- Not clear which number matches the status: leave it blank.
+- Never work out MW from square feet, cost or number of buildings.
+
+## county
+
+Fill it in only if the article states the county. Never work it out from the town.
+Write the name without the word "County": `Lincoln`.
+
+## Example
+
+This article is made up:
+
+> Acme has begun building the 100 MW first phase of its Wiscasset data center. The
+> campus could reach 500 MW. Acme also runs a site in Bath.
+
+| site | capacity_mw | status | county |
+|---|---|---|---|
+| Acme Wiscasset | 100 | under_construction | |
+| Acme Bath | | operating | |
+
+Phase one is being built, so capacity is 100, not 500. County is blank because the
+article never states it. Bath gets a row because the article gives its status.

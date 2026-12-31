@@ -1,0 +1,14 @@
+---
+okf_version: "0.3"
+title: "Site Extractor knowledge base"
+description: "Everything specific to Site Extractor."
+---
+
+# Site Extractor
+
+* [Handoff](handoff.md) - Where the project stands and what to watch out for
+* [Tasks](tasks.md) - Small tasks, each marked for a cloud or local model, with a check
+* [Spec](spec.md) - Who it is for, what done looks like, what is out of scope
+* [Extraction rules](extraction-rules.md) - How to turn one news article into rows of site, capacity, status and county
+* [Decisions](decisions.md) - Choices made and why
+* [Log](log.md) - What changed, newest first
