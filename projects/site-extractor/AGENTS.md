@@ -17,11 +17,13 @@ is left blank.
 
 ## Commands
 
-Run these from `projects/site-extractor/`. The extractor is not built yet.
+Run these from `projects/site-extractor/`. Nothing to install beyond Python 3 and Ollama.
 
-- Install: TODO
-- Run: TODO
-- Test: `python3 -m unittest tests.test_score` (fails until task 3 is done)
+- Model: `ollama pull qwen3.5:9b`
+- Run: `python3 src/extract.py <article folder> <output folder> --skip holdout.txt`
+  (both folders outside this repo; leave out `--skip` only for task 7 or new articles)
+- Score: `python3 src/score.py answers.csv <output folder>/output.csv holdout.txt`
+- Test: `python3 -m unittest tests.test_score tests.test_extract`
 
 ## Rules for this project
 

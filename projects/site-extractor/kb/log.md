@@ -3,6 +3,7 @@
 ## 2026-12-31
 
 * **Update**: Settled the spec, rules and defaults with the owner. Wrote the scorer's tests.
+* **Update**: Added the practice set. Wrote the scorer and extractor, and tuned on 7 articles.
 
 ## 2026-12-30
 

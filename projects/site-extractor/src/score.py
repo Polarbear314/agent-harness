@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Score the extractor's rows against the owner's answers.
+
+Usage: python3 src/score.py answers.csv output.csv holdout.txt
+
+"correct" is the share of filled-in values that are right (target: 95%).
+"found" is the share of values in the answers that were filled in right (target: 80%).
+"""
+import csv
+import sys
+from pathlib import Path
+
+VALUES = ["capacity_mw", "status", "county"]
+GROUPS = [("all", "All"), ("set_aside", "Set-aside"), ("tuning", "Tuning")]
+
+
+def load_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def normalize_name(name):
+    return "".join(c for c in name.lower() if c.isalnum())
+
+
+def cell(row, column):
+    return (row[column] or "").strip()
+
+
+def key(row):
+    return row["article"], normalize_name(row["site"])
+
+
+def matches(column, answer, value):
+    if column == "capacity_mw":
+        try:
+            return float(answer) == float(value)
+        except ValueError:
+            return False
+    return answer == value
+
+
+def percent(part, whole):
+    return 100 * part / whole if whole else None
+
+
+def score(answers, output):
+    # A row with nothing but article and url means the article has no sites.
+    answers, output = ([r for r in rows if any(cell(r, c) for c in ["site", *VALUES])]
+                       for rows in (answers, output))
+    unpaired = list(answers)
+    filled = right = 0
+    unmatched_output = []
+    for row in output:
+        i = next((i for i, a in enumerate(unpaired) if key(a) == key(row)), None)
+        answer = None if i is None else unpaired.pop(i)
+        if answer is None:
+            unmatched_output.append((row["article"], row["site"]))
+        for column in VALUES:
+            if cell(row, column):
+                filled += 1
+                right += answer is not None and matches(
+                    column, cell(answer, column), cell(row, column))
+    in_articles = sum(bool(cell(a, c)) for a in answers for c in VALUES)
+    return {
+        "filled": filled, "right": right, "in_articles": in_articles,
+        "correct_pct": percent(right, filled), "found_pct": percent(right, in_articles),
+        "unmatched_output": unmatched_output,
+        "unmatched_answers": [(a["article"], a["site"]) for a in unpaired],
+    }
+
+
+def report(answers, output, holdout):
+    unknown = set(holdout) - {r["article"] for r in answers}
+    if unknown:
+        raise ValueError(f"set-aside articles with no answers: {', '.join(sorted(unknown))}")
+
+    def group(inside):
+        return score(*([r for r in rows if (r["article"] in holdout) == inside]
+                       for rows in (answers, output)))
+
+    return {"all": score(answers, output), "set_aside": group(True), "tuning": group(False)}
+
+
+def show(value):
+    return "n/a" if value is None else f"{value:.1f}%"
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    holdout = Path(sys.argv[3]).read_text(encoding="utf-8").split("\n")
+    result = report(load_rows(sys.argv[1]), load_rows(sys.argv[2]),
+                    [name.strip() for name in holdout if name.strip()])
+    for name, label in GROUPS:
+        r = result[name]
+        print(f"{label} articles: correct {r['right']}/{r['filled']} ({show(r['correct_pct'])}), "
+              f"found {r['right']}/{r['in_articles']} ({show(r['found_pct'])})")
+    for article, site in result["all"]["unmatched_output"]:
+        print(f"Not in answers: {article} | {site}")
+    for article, site in result["all"]["unmatched_answers"]:
+        print(f"Not in output: {article} | {site}")
+
+
+if __name__ == "__main__":
+    main()

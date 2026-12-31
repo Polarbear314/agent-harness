@@ -40,7 +40,7 @@ Check: python3 -m py_compile tests/test_score.py
 
 ## 3. Write the scorer
 Model: local
-Status: open
+Status: done
 Files: src/score.py, tests/test_score.py
 Pages: projects/site-extractor/kb/decisions.md
 Do: Write src/score.py so every test passes, using only the Python standard library. Usage is `python3 src/score.py answers.csv <model output CSV> holdout.txt`. The comment at the top of tests/test_score.py gives every function and the exact lines to print. Do not change the tests.
@@ -48,7 +48,7 @@ Check: python3 -m unittest tests.test_score
 
 ## 4. Write the extractor
 Model: cloud
-Status: open
+Status: done
 Files: src/extract.py, tests/test_extract.py
 Pages: projects/site-extractor/kb/extraction-rules.md, projects/site-extractor/kb/decisions.md
 Do: Write src/extract.py. It takes an article folder and an output folder, refuses either one if it is inside this repo, sends each article with the extraction rules to `qwen3.5:9b` through Ollama, and writes the CSV. It blanks any status not on the list, any capacity that is not a number, and any value whose quote is not in the article. Test with made-up articles and a fake model reply.
@@ -56,14 +56,14 @@ Check: python3 -m unittest tests.test_extract
 
 ## 5. Check the owner's answers
 Model: cloud
-Status: open
+Status: done
 Files: answers.csv, holdout.txt
 Do: Both files now hold the made-up practice set described in kb/decisions.md. Only report format problems. Never add or change an answer.
 Check: answers.csv has 10 different article names, holdout.txt lists 3 of them, and every status is blank or on the list in kb/extraction-rules.md
 
 ## 6. Tune on the other 7 articles
 Model: cloud
-Status: open
+Status: done
 Files: src/extract.py, kb/extraction-rules.md
 Do: Run the extractor on the 7 articles that are not set aside, and read the scorer's "Tuning articles" line. Fix the prompt or the rules page behind each error. Do not run or open the 3 set-aside articles.
 Check: the scorer shows at least 95% and at least 80% on the 7 articles

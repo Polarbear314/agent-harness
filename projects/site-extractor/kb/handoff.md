@@ -10,15 +10,18 @@ timestamp: "2026-12-31"
 
 ## Where things stand
 
-The spec and [extraction rules](extraction-rules.md) are settled with the owner. The
-scorer's tests are written in `tests/test_score.py`, and fail until `src/score.py` exists.
-`answers.csv` and
-`holdout.txt` hold a made-up practice set, explained in [decisions](decisions.md).
+The scorer and the extractor work. On the 7 tuning articles of the made-up practice set,
+`qwen3.5:9b` scored 95.0% correct (19 of 20) and 95.0% found (19 of 20) on 2026-12-31.
+That is exactly at the 95% target. The one miss is a site name: the model wrote
+`Brightwell Systems Cassel` and the answer is `Brightwell Cassel`.
+
+The 3 set-aside articles have not been opened or run. Their answers in `answers.csv` were
+visible to the cloud model that did the tuning, but it did not use them.
 
 ## Next
 
-Task 3 in [tasks](tasks.md), for the local model: write the scorer. After the practice run
-passes, the owner replaces the practice set with 10 real articles and answers them by hand.
+Task 7 in [tasks](tasks.md), when the owner says so. Then the owner replaces the practice
+set with 10 real articles and answers them by hand.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.

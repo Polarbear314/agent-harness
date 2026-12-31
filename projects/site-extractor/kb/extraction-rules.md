@@ -22,9 +22,11 @@ field blank. A blank is fine. A wrong value is not.
 
 Use the first of these that the article gives:
 
-1. The project or campus name
-2. The developer plus the town: `Acme Wiscasset`
-3. `Unnamed` plus the town: `Unnamed Wiscasset`
+1. The project or campus name, in full and exactly as written. Keep words like `Campus` or
+   `Data Center` when they are part of the name. Do not add the developer to it.
+2. The developer plus the town: `Acme Wiscasset`. The developer is the company that is
+   building, planning or running the site.
+3. `Unnamed` plus the town, only if the article names no developer: `Unnamed Wiscasset`
 
 ## status
 
@@ -56,14 +58,16 @@ Write a plain number in MW, with no unit. Pick the number that matches the statu
 - `up to 300 MW` is `300`. `about`, `around` or `roughly 100 MW` is `100`.
 - `at least` or `more than 100 MW`: leave it blank. The real number is unknown.
 - A range, such as `200 to 300 MW`: leave it blank.
-- MW of a power plant, substation or grid connection: leave it blank, unless the article
-  says it is the data center's own capacity or demand.
+- First check what the MW measures. MW of a power plant, substation or grid connection is
+  not the site's capacity, even if it only serves that site. Leave capacity blank, unless
+  the article says it is the data center's own capacity or demand.
 - Not clear which number matches the status: leave it blank.
 - Never work out MW from square feet, cost or number of buildings.
 
 ## county
 
-Fill it in only if the article states the county. Never work it out from the town.
+Fill it in only if the article says the site is in that county. Never work it out from the
+town. A county that is nearby, or that is named for another reason, does not count.
 Write the name without the word "County": `Lincoln`.
 
 ## Example

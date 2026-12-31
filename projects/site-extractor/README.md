@@ -10,4 +10,11 @@ measure how often the model is right.
 
 ## Run it
 
-TODO: nothing is built yet.
+Needs Python 3 and Ollama with `qwen3.5:9b`. Save each article as a `.txt` file outside this
+repo, with its URL on the first line, then run this from `projects/site-extractor/`:
+
+```
+python3 src/extract.py <article folder> <output folder>
+```
+
+The results are in `output.csv` in the output folder.

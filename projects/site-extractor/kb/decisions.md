@@ -10,6 +10,17 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Chosen by the cloud model while tuning, not yet confirmed
+
+- **The model answers small questions and the script applies the rules.** It gives the
+  project name, developer and town separately, and the script builds the site name. It also
+  says what each MW figure measures, whether the site is in the county, and whether the
+  site is a data center at all. Rewording the rules page alone did not fix these mistakes.
+- **A description is not a name.** A project name with an ordinary lowercase word, like
+  "Acme site in Bath", is replaced by developer plus town. The cost: a real name printed
+  as "the Bath campus" is replaced too, and shows up in the scorer's unmatched list.
+- **The quote check ignores** capitals, spacing and quote marks.
+
 ## 2026-12-31: Practice set first, chosen by the owner
 
 - **Made-up articles for the first run.** The owner asked Claude to supply the 10 articles
