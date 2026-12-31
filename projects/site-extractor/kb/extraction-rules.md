@@ -18,6 +18,8 @@ field blank. A blank is fine. A wrong value is not.
 - Several buildings on one campus are one site. So are entries with the same developer and
   town. If any part is operating, the site is operating.
 - Skip company-wide and statewide totals.
+- Skip Bitcoin and other cryptocurrency mining sites, even if the article calls one a data
+  center.
 
 ## site
 

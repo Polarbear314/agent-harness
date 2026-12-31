@@ -37,8 +37,9 @@ name that does not match also loses the facts. Pairing those sites by hand, whic
 official score, gives Claude 100% (16 of 16) correct and 88.9% (16 of 18) found on the 7. That
 is the same as qwen's tuned result.
 
-Its other mistakes: one county left blank, one site missed, and one extra site that is not
-in the answers. The owner should check whether that extra site belongs in the key.
+Its other mistakes: one county left blank, one site missed, and one extra site, which is a
+Bitcoin mining project. The owner had left it out of the key, but the rules did not say so
+yet. If it counted, qwen's found score would be 7 of 9 (77.8%), below the target.
 
 ## Time per article
 

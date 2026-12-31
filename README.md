@@ -94,6 +94,37 @@ What this does not show: the tasks are small, the setup was improved using these
 and no cloud model has been run on them yet. Results also vary. An earlier run the same day
 scored 8/10 on extraction and 6/10 on Python.
 
+## Real use: site-extractor
+
+[site-extractor](projects/site-extractor/README.md) reads news articles about data centers and
+pulls out each site's name, capacity, status and county. It runs on the same 9B model and
+16 GB laptop, with no API fees.
+
+| Real articles | Facts correct | Facts found |
+|---|---|---|
+| 7, before tuning | 80.0% (16 of 20) | 88.9% (16 of 18) |
+| Same 7, after tuning on them | 100% (16 of 16) | 88.9% (16 of 18) |
+| **3 new ones, same in three runs** | **100% (7 of 7)** | **100% (7 of 7)** |
+
+One of the 3 new articles also mentions a Bitcoin mining project. It was left out of the
+answers before the test, but the written rules did not say so until afterwards. Counting it
+would make the last score 7 of 9 found.
+
+**Compared with Claude** (`claude-opus-5-6`, one run): officially 62.5% correct and 55.6% found
+on the 7, and 75.0% and 85.7% on the 3. The prompt was tuned for the local model, not for
+Claude, and Claude lost most of its points on how site names were written. With those names
+matched by hand, the two tie on the 7.
+
+**Limits:** only 10 articles and few facts. Site names are still unreliable (2 of 3 right on the
+new articles), and results vary a little from run to run.
+
+**What worked:**
+
+- Handing the model the rules instead of asking it to find them.
+- Asking small questions, such as "what does this MW figure cover?"
+- Letting a script apply the rules and check every quote against the article.
+- Holding back articles, so the final score was not on ones used for tuning.
+
 ## Credits
 
 The structure is adapted from

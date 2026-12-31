@@ -10,43 +10,29 @@ timestamp: "2026-12-31"
 
 ## Where things stand
 
-The scorer and extractor work, but the final practice run missed the 95% target.
-`qwen3.5:9b`, 2026-12-31, one run, about 9 seconds per article:
+The project is closed. The extractor and scorer work. Facts from `qwen3.5:9b` on real news:
 
 | Articles | Correct (target 95%) | Found (target 80%) |
 |---|---|---|
-| All 10 | 88.5% (23 of 26) | 85.2% (23 of 27) |
-| 3 set aside | 50.0% (3 of 6) | 42.9% (3 of 7) |
-| 7 used for tuning | 100% (20 of 20) | 100% (20 of 20) |
+| 7, untuned | 80.0% (16 of 20) | 88.9% (16 of 18) |
+| Same 7, after tuning on them | 100% (16 of 16) | 88.9% (16 of 18) |
+| 3 set aside, same in three runs | 100% (7 of 7) | 100% (7 of 7) |
 
-Two mistakes, both in set-aside articles:
+Details, and the comparison with Claude, are in [final test](final-test.md). Site names are
+still unreliable, so a person should check them.
 
-- **08:** the site was named `Lindqvist Maple Junction`, not `Lindqvist Data Center`. Its
-  three values were right, but count as wrong and missed because the name did not match.
-- **10:** the county `Tolland` was right, but the script blanked it. The model ended its
-  quote with "...", so the quote was not found in the article.
-
-This is the official practice result. Afterwards the owner asked for changes to the quote
-check, site names and scorer, listed in [decisions](decisions.md). They were tested only on
-new made-up examples, so there is no new score.
-
-The official untuned result on 7 real articles, `qwen3.5:9b`, 2026-12-31: facts 80.0% correct
-(16 of 20) and 88.9% found (16 of 18). The 95% target was missed.
+The crypto mining rule was added after these tests. It has only been tried on made-up and
+practice articles.
 
 ## Next
 
-Wait for the owner. The [final test](final-test.md) is done: qwen got every fact right on the 3
-set-aside real articles, in all three runs. That is only 7 facts.
-
-All 10 real articles have now been used, so none of them can give a fair test again. Any
-change to the prompt, rules or code needs new articles to test it. Do not test on 08 to 10 again, because their results are known.
-
-TODO: where the private article folder is. Tell the agent in chat. Do not write the
-path in this repo.
+Nothing, unless the owner reopens it. Then do task 9 in [tasks](tasks.md). If the articles are
+in a private folder, the owner gives its path in chat. Do not write the path in this repo.
 
 ## Watch out for
 
-- This repo is public. Article text, quotes and raw model output stay outside it.
-- The practice set is made up. Do not report its score as a result on real news.
-- No model may fill in or correct `answers.csv`. The score means nothing if one does.
-- Do not read set-aside articles, or tune anything on them.
+- This repo is public. Article text, quotes, real answers and raw model output stay out of it.
+- All 10 practice and all 10 real articles have been used. None can give a fair test again.
+- `answers.csv` and `holdout.txt` here are the made-up practice set, not real news.
+- No model may fill in or correct an answer key. The score means nothing if one does.
+- Results vary a little between runs, even with the same prompt and settings.

@@ -42,6 +42,7 @@ starts. Their numbers are reported, but the owner has not set a separate target 
 - Guessing or calculating a value the article does not state
 - The statuses `rumored` and `unknown`
 - Company-wide and statewide totals
+- Bitcoin and other cryptocurrency mining sites
 - Downloading articles. The owner saves them by hand.
 - Getting results into DataCenter Lens, for now
 

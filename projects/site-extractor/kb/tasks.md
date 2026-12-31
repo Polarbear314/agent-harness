@@ -70,8 +70,22 @@ Check: the scorer shows at least 95% and at least 80% on the 7 articles
 
 ## 7. Final score
 Model: cloud
-Status: open
+Status: done
 Files: kb/handoff.md
 Do: Run the extractor once on all 10 articles. Record both percentages for all 10 and for the 3 set aside, with the model name and date.
 Check: the scorer shows at least 95% and at least 80% on all 10, and kb/handoff.md has all four numbers
-Note: Run once on 2026-12-31. The check failed: 88.5% correct on all 10, below 95%. Results are in kb/handoff.md. Do not run it again on this practice set. The owner decides what is next.
+Note: Run once on 2026-12-31. The check failed: 88.5% correct on all 10, below 95%. Results are in kb/handoff.md. Do not run it again on this practice set. Closed by the owner with the check still failed. Task 8 replaced it.
+
+## 8. Test on real news
+Model: cloud
+Status: done
+Files: kb/final-test.md, kb/decisions.md
+Do: Run on 7 real articles untuned, tune on them for at most two rounds, then run three times on 3 set-aside articles.
+Check: kb/decisions.md has the untuned and tuned scores, and kb/final-test.md has the set-aside scores
+
+## 9. Test on new articles
+Model: cloud
+Status: open
+Files: kb/final-test.md
+Do: Only if the owner reopens the project. The owner supplies new articles and answers, kept outside this repo. Run once with no changes. This is also the first real test of the crypto mining rule.
+Check: the scorer's "Facts" lines show at least 95% correct and at least 80% found

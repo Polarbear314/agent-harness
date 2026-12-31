@@ -3,7 +3,7 @@ type: "Policy"
 title: "What to offload"
 description: "Which work goes to a local model, and how to decide with evidence."
 tags: ["models", "routing"]
-timestamp: "2026-12-30"
+timestamp: "2026-12-31"
 ---
 
 # What to offload
@@ -57,3 +57,17 @@ cloud model.
 
 These are small tasks. An earlier run that day, before some fixes, had 8/10 on extraction and
 6/10 on Python, so keep a check on both. Not yet compared with a cloud model.
+
+## Real use: pulling facts from news
+
+`qwen3.5:9b`, 2026-12-31, in [site-extractor](../../projects/site-extractor/kb/final-test.md).
+
+| Real articles | Facts correct | Facts found |
+|---|---|---|
+| 7, before tuning | 80.0% | 88.9% |
+| Same 7, after tuning on them | 100% | 88.9% |
+| 3 set aside, three runs | 100% (7 of 7 each) | 100% (7 of 7 each) |
+
+Keep this work local, with script checks and a person reviewing the site names, which were
+right only 2 times in 3 on the set-aside articles. The test was small. How it was done:
+[ask small models small questions](../lessons/ask-small-models-small-questions.md).

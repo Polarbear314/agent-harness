@@ -88,8 +88,19 @@ class Extract(unittest.TestCase):
         rows = self.rows(site(status=BUILDING, county_=county("Lincoln", site_is_in_it=False)))
         self.assertEqual(rows[0]["county"], "")
 
-    def test_drops_a_power_plant(self):
-        self.assertEqual(self.rows(site(status=BUILDING, kind="power plant"))[0]["site"], "")
+    def test_drops_a_site_that_is_not_a_data_center(self):
+        for kind in ("power plant", "other"):
+            self.assertEqual(self.rows(site(status=BUILDING, kind=kind))[0]["site"], "", kind)
+
+    def test_drops_a_crypto_mine_called_a_data_center(self):
+        for text, wanted in (("Tovar runs a Bitcoin mining facility in Orrin.", ""),
+                             ("Tovar runs a crypto-mining data center in Orrin.", ""),
+                             ("Tovar runs a cryptocurrency mine in Orrin.", ""),
+                             ("Tovar runs a data center in Orrin for a bitcoin exchange.", "Tovar Orrin")):
+            reply = json.dumps({"data_centers": ["x"], "sites": [
+                site("Orrin", "", "Tovar", stage("operating", text))]})
+            rows = extract("a1", "https://example.com/a1\n" + text, lambda *_: reply)[0]
+            self.assertEqual(rows[0]["site"], wanted, text)
 
     def test_site_name_rule(self):
         for wanted, given in (

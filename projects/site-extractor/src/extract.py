@@ -212,6 +212,7 @@ def facility_for(site, others, reply, text):
     return fits[0] if len(fits) == 1 else ""
 
 
+CRYPTO_MINE = re.compile(r"\b(bitcoin|crypto\w*)[\s-]+min(e|es|er|ers|ing)\b", re.I)
 PARK = re.compile(r"\b(industrial|business) park$", re.I)
 ON_HOLD = re.compile(r"\b(on hold|paus(e|ed|ing)|suspend(ed|s)?)\b", re.I)
 POWER = re.compile(r"(\d[\d,]*(?:\.\d+)?)[\s-]*(MW|megawatts?|GW|gigawatts?)\b", re.I)
@@ -325,6 +326,13 @@ def clean_names(site, text):
     return site
 
 
+def is_data_center(site):
+    """False for other kinds of site, and for crypto mines, which articles often call data centers."""
+    quotes = [site["status"]["quote"], site["county"]["quote"],
+              *(f["quote"] for f in site["mw_figures"])]
+    return site["kind"] == "data center" and not any(CRYPTO_MINE.search(q) for q in quotes)
+
+
 def group_sites(sites):
     """Put entries with the same developer and town together: they are one site."""
     groups = {}
@@ -378,7 +386,7 @@ def extract(article, contents, ask):
     if len(text) > MAX_CHARS:
         raise ValueError(f"longer than {MAX_CHARS} characters")
     reply = json.loads(ask(instructions(), text))
-    sites = [clean_names(s, text) for s in reply["sites"] if s["kind"] == "data center"]
+    sites = [clean_names(s, text) for s in reply["sites"] if is_data_center(s)]
     rows, blanked = [], []
     for group in group_sites(sites):
         row, notes = clean_group(group, sites, reply, text)

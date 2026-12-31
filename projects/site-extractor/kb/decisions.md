@@ -10,6 +10,16 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Bitcoin mining is out, chosen by the owner
+
+- **Skip Bitcoin and other crypto mining sites.** The owner left one out of the answer key
+  before the final test, but the rules did not say so until now. Claude listed that site
+  in the final test and qwen did not. If it counted, qwen's found score on the 3 set-aside
+  articles would be 7 of 9 (77.8%), below the 80% target. The official 7 of 7 stands.
+- **The script checks this too.** On a made-up article about a mine, the rule alone did not
+  work. The script now skips a site if its own quotes describe crypto mining.
+- **Not tested on real news.** This changed the prompt and code after the final test.
+
 ## 2026-12-31: Plan for the final test, written before running it
 
 - **Frozen:** the prompt, rules and code stay as they are in commit `84549ea`, whatever the
