@@ -36,6 +36,7 @@ the version 2 answers and the scorer's "Facts" lines.
 | Version 1 output | 52.7% (48 of 91) | 71.6% (48 of 67) |
 | Round 1, `89c679c` | 92.9% (52 of 56) | 77.6% (52 of 67) |
 | Round 2, `83d6897` | 87.1% (61 of 70) | 91.0% (61 of 67) |
+| **Round 3, `505d4cb`, kept** | 94.1% (64 of 68) | 95.5% (64 of 67) |
 
 - **After round 1:** a quote may use "..." between pieces that are close together in the
   article. Finished but not in use is not `operating`. A background site with its own section
@@ -44,6 +45,7 @@ the version 2 answers and the scorer's "Facts" lines.
   more is real. Two companies named as a pair in one town are one site. A company and a town
   never named near each other are dropped. If part runs and the news is a plan, the total is
   left blank.
+- **Round 3 is frozen.** Correct is just below the 95% target, even on articles used for tuning.
 
 ## 2026-12-31: Bitcoin mining is out, chosen by the owner
 
