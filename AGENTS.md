@@ -14,7 +14,11 @@ what you remember about a tool or convention if a page here covers it.
 3. Stop reading when you can answer. Two or three pages is normal. Never load
    the whole `kb/`.
 
-| If you are about to... | Read first |
+If your request matches a row below, open that page BEFORE you answer, even for a quick
+question. This table only names the pages. It does not tell you what they say. Never say
+you followed a page you did not open. If no row matches, just do the work.
+
+| If you are about to, or are asked how to... | Open first |
 |---|---|
 | Create a project | `kb/process/start-a-project.md` |
 | Write or edit a page in any `kb/` | `kb/process/write-a-kb-page.md` |

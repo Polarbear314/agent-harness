@@ -14,16 +14,31 @@ split it.
 
 ## Format
 
-Start with these five fields, in this order. Then one `#` heading.
+Five fields in this order, then one `#` title, then `##` for every section. Here is a
+complete lesson:
 
 ```
 ---
 type: "Lesson"
-title: "Short title"
-description: "One sentence that says when to open this page."
-tags: ["topic"]
-timestamp: "YYYY-MM-DD"
+title: "Map tiles blocked by missing key"
+description: "The map shows gray squares because the tile key is not set."
+tags: ["deployment", "secrets"]
+timestamp: "2026-11-04"
 ---
+
+# Map tiles blocked by missing key
+
+## What happened
+
+The live map showed gray squares. The console said `401 Unauthorized`.
+
+## Why
+
+The tile key was set on the laptop but not on the host.
+
+## Rule
+
+Set every name in `.env.example` on the host before deploying.
 ```
 
 `type` is one of: `Concept`, `Policy`, `Playbook`, `Reference`, `Lesson`, `Decision`.
@@ -31,6 +46,8 @@ timestamp: "YYYY-MM-DD"
 Choose tags from [the vocabulary](../library-science/controlled-vocabulary.md).
 
 ## Lessons have three sections
+
+Use these exact headings, with two `#` marks:
 
 - `## What happened`: the concrete failure, with the exact error or command
 - `## Why`: the cause, or "Unknown" if it was never found
