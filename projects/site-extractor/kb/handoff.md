@@ -35,9 +35,12 @@ The official untuned result on 7 real articles, `qwen3.5:9b`, 2026-12-31: facts 
 
 ## Next
 
-Tune on the same 7 real articles, two rounds at most, with general rules only. The other 3 are
-set aside: do not open them. The real answers are private too, so they stay outside this
-repo. Do not test on 08 to 10 again, because their results are known.
+Wait for the owner. The two tuning rounds on the 7 real articles are used up. Round 1 is kept:
+facts 100% correct (16 of 16) and 88.9% found (16 of 18), in one run. A fair score needs the
+3 set-aside real articles, which have not been opened or run.
+
+Still wrong on the 7: one site was missed, and one property owner was named as the developer.
+See [decisions](decisions.md). Do not test on 08 to 10 again, because their results are known.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.

@@ -10,6 +10,29 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Tuned on the 7 real articles, two rounds
+
+Round 1 is kept. These are tuning scores, so they are not a fair test of new articles.
+
+| Facts | Correct | Found |
+|---|---|---|
+| Untuned (official) | 80.0% (16 of 20) | 88.9% (16 of 18) |
+| Round 1 (kept) | 100% (16 of 16) | 88.9% (16 of 18) |
+| Round 2 (dropped) | 88.9% (16 of 18) | 88.9% (16 of 18) |
+
+- **Capacity:** the model lists every MW figure with a quote and what it covers. The script
+  picks the one that matches the status. Two possible matches, "at least", or a range: blank.
+- **Merging:** entries with the same developer and town are one site. If any part is
+  operating, the site is operating. Known limit: two truly separate sites that share both
+  are merged too.
+- **Status:** `cancelled` means withdrawn, rejected or over. If the article says the project is
+  on hold or paused, it keeps the stage it had before.
+- **Names:** a property owner is not a developer. An industrial or business park is a place.
+- **Round 2** asked for the owner by name and a quote for the developer. It fixed one name
+  but added wrong facts, on real and practice articles.
+- **The model varies between runs,** even with the same prompt and seed. Four practice runs of
+  round 1 on 01 to 07 were all 100% correct, but found 100% once and 95% three times.
+
 ## 2026-12-31: First run on real news
 
 - **Official untuned result:** facts 80.0% correct (16 of 20) and 88.9% found (16 of 18) on
@@ -26,38 +49,5 @@ Newest first. Give each one a date, the choice, the option not taken, and the re
 - **No town in the article:** use the developer plus the place it does give, such as a lake,
   business park or county. Before, such a site had no name and its row was dropped.
 
-## 2026-12-31: Changed after the final practice run
-
-The owner asked for these after seeing the task 7 results, so they do not change that result.
-**The official set-aside result stays 50.0% correct and 42.9% found.** The changes were tested
-only with new made-up examples. Articles 08 to 10 were not run or scored again.
-
-- **Scoring:** the scorer now also reports facts and site names separately. For those lines,
-  an article with one site in both files is paired even if the names differ. Before, one
-  wrong name also lost that site's facts. The strict numbers are still printed first.
-- **Quotes:** a quote may start or end with "..." if the rest is in the article and has at
-  least 3 words.
-- **Site names:** if the model gives no project name, the script looks in the article for a
-  capitalized one, like "X Data Center" or "X Campus", before using developer plus town.
-  It takes one only if it clearly belongs to that site. Known limit: names that appear
-  only in a headline are not found.
-
-## 2026-12-31: One answer corrected by the owner
-
-- **`Brightwell Cassel` is now `Brightwell Systems Cassel` in `answers.csv`.** The answer key
-  had shortened the company name. The score on the 7 tuning articles was 19 of 20 before
-  the correction and 20 of 20 after, for both percentages.
-
-## 2026-12-31: Chosen by the cloud model while tuning
-
-- **The model answers small questions and the script applies the rules.** It gives the
-  project name, developer and town separately, and the script builds the site name. It also
-  says what each MW figure measures, whether the site is in the county, and whether the
-  site is a data center at all.
-- **A description is not a name.** A project name with an ordinary lowercase word, like
-  "Acme site in Bath", is replaced by developer plus town. The owner
-  kept this rule for the practice run. Known limit: a real name printed with a lowercase
-  word, like "the Dunmore campus", is replaced too. Revisit it with real articles.
-- **The quote check ignores** capitals, spacing and quote marks.
-
-Older choices are in [first decisions](first-decisions.md).
+Older choices are in [practice run decisions](practice-decisions.md) and
+[first decisions](first-decisions.md).

@@ -35,17 +35,26 @@ def record(**fields):
     return {"type": "object", "required": list(fields), "properties": fields}
 
 
+def one_of(*values):
+    return {"type": "string", "enum": list(values)}
+
+
+YES_NO = {"type": "boolean"}
+
 # The model answers small questions and the script applies the rules, because a 9B model
 # is better at the first than the second. Fields are filled in this order.
 SCHEMA = record(
     data_centers={"type": "array", "items": TEXT},
     sites={"type": "array", "items": record(
-        kind={"type": "string", "enum": ["data center", "power plant", "other"]},
-        project_name=TEXT, developer=TEXT, town=TEXT, place=TEXT,
-        status=record(quote=TEXT, value=TEXT),
-        capacity_mw=record(quote=TEXT, measures={"type": "string", "enum": [
-            "this data center", "power plant or grid", "several sites", "nothing"]}, value=TEXT),
-        county=record(quote=TEXT, site_is_in_it={"type": "boolean"}, value=TEXT))})
+        kind=one_of("data center", "power plant", "other"),
+        project_name=TEXT, developer=TEXT,
+        developer_role=one_of("builds, plans or runs it", "only owns the property", "none named"),
+        town=TEXT, place=TEXT,
+        status=record(quote=TEXT, value=TEXT, on_hold=YES_NO, stage_before_hold=TEXT),
+        another_part_being_built=YES_NO,
+        mw_figures={"type": "array", "items": record(quote=TEXT, mw=TEXT, covers=one_of(
+            "phase being built", "running now", "full total", "other"))},
+        county=record(quote=TEXT, site_is_in_it=YES_NO, value=TEXT))})
 
 REPLY_FORMAT = """
 # Your reply
@@ -54,13 +63,19 @@ Reply with only JSON in this shape. This is the reply for the example above:
 
 {"data_centers": ["Acme's Wiscasset data center", "Acme's site in Bath"],
  "sites": [
-  {"kind": "data center", "project_name": "", "developer": "Acme", "town": "Wiscasset", "place": "",
-   "status": {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "value": "under_construction"},
-   "capacity_mw": {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "measures": "this data center", "value": "100"},
+  {"kind": "data center", "project_name": "", "developer": "Acme",
+   "developer_role": "builds, plans or runs it", "town": "Wiscasset", "place": "",
+   "status": {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "value": "under_construction", "on_hold": false, "stage_before_hold": ""},
+   "another_part_being_built": false,
+   "mw_figures": [
+    {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "mw": "100", "covers": "phase being built"},
+    {"quote": "The campus could reach 500 MW.", "mw": "500", "covers": "full total"}],
    "county": {"quote": "", "site_is_in_it": false, "value": ""}},
-  {"kind": "data center", "project_name": "", "developer": "Acme", "town": "Bath", "place": "",
-   "status": {"quote": "Acme also runs a site in Bath.", "value": "operating"},
-   "capacity_mw": {"quote": "", "measures": "nothing", "value": ""},
+  {"kind": "data center", "project_name": "", "developer": "Acme",
+   "developer_role": "builds, plans or runs it", "town": "Bath", "place": "",
+   "status": {"quote": "Acme also runs a site in Bath.", "value": "operating", "on_hold": false, "stage_before_hold": ""},
+   "another_part_being_built": false,
+   "mw_figures": [],
    "county": {"quote": "", "site_is_in_it": false, "value": ""}}]}
 
 1. "data_centers": list every data center site in the article, including one that is only
@@ -68,14 +83,27 @@ Reply with only JSON in this shape. This is the reply for the example above:
    even if it is only planned or the article does not name its town.
 2. "project_name": the name of the project or campus, in full, exactly as the article writes
    it. "" if it has no name of its own. A description, like "Acme site in Bath" or "the Bath
-   project", is not a name. "developer": the company that is building, planning or running
-   it, in the shortest form the article uses. "town": the town it is in.
+   project", is not a name. An industrial or business park is a place, not a project name.
+3. "developer": the company that is building, planning or running the data center, in the
+   shortest form the article uses. "developer_role": what the article says it does. Someone
+   who owns the land or building, and is not said to be building the data center, "only
+   owns the property".
+4. "town": the town it is in.
    "place": only if the article gives no town, the place it does give, exactly as written,
    such as a lake, a business park or a county.
-3. "quote": the whole sentence from the article that proves the value, word for word. If no
+5. "quote": the whole sentence from the article that proves the value, word for word. If no
    sentence proves it, leave the quote and the value as "".
-4. "measures": what the MW in that sentence is the size of.
-5. "site_is_in_it": true only if the article says this site is in that county. It is false
+6. "on_hold": true if the article says the project is on hold or paused.
+   "stage_before_hold": if so, the status it had before that.
+7. "another_part_being_built": true if part of the site is running and another part is still
+   being built.
+8. "mw_figures": every number of MW or GW in the article that is about this site, one entry
+   each. "mw": the number in MW. "covers": what that number is the size of:
+   "phase being built": only the part under construction now
+   "running now": only what is in operation now
+   "full total": the whole site when finished, or the only size given for the site
+   "other": a power plant, grid connection, another site, or anything else
+9. "site_is_in_it": true only if the article says this site is in that county. It is false
    for a county that is nearby or that people come from.
 
 If the article has no data center site, reply {"data_centers": [], "sites": []}.
@@ -101,7 +129,7 @@ def ask_ollama(system, text):
         "messages": [{"role": "system", "content": system},
                      {"role": "user", "content": "The article:\n\n" + text}],
         "options": {"temperature": 0, "seed": 1, "presence_penalty": 0,
-                    "num_ctx": CONTEXT, "num_predict": 4000},
+                    "num_ctx": CONTEXT, "num_predict": 6000},
     }
     request = urllib.request.Request(
         OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
@@ -129,20 +157,6 @@ def quote_in(quote, text):
 def is_name(phrase):
     """True for "Port of Bath Campus". False for a description, like "Acme site in Bath"."""
     return not any(w.islower() and w not in ("of", "the", "at", "and") for w in phrase.split())
-
-
-def clean_value(name, value):
-    """Return the value in its final form, or "" if it is not allowed."""
-    value = value.strip()
-    if name == "status":
-        return value if value in STATUSES else ""
-    if name == "capacity_mw":
-        try:
-            number = float(value.replace(",", ""))
-        except ValueError:
-            return ""
-        return f"{number:.10g}" if math.isfinite(number) and number > 0 else ""
-    return value
 
 
 FACILITY = re.compile(
@@ -179,14 +193,12 @@ def facility_names(text):
     return [n for n in names if not any(n.endswith(" " + other) for other in names)]
 
 
-def facility_for(site, reply, text):
+def facility_for(site, others, reply, text):
     """The one facility name in the article that must be this site's, or ""."""
-    sites = [s for s in reply["sites"] if s["kind"] == "data center"]
-    others = [s for s in sites if s is not site]
     taken = {flatten(s["project_name"]) for s in others}
     names = [n for n in facility_names(text) if flatten(n) not in taken]
     listed = flatten(" | ".join(reply["data_centers"]))
-    all_covered = len(reply["data_centers"]) <= len(sites)
+    all_covered = len(reply["data_centers"]) <= len(others) + 1
 
     def shares(field, name):
         """The name contains this site's town or developer, and no other site has the same."""
@@ -200,43 +212,161 @@ def facility_for(site, reply, text):
     return fits[0] if len(fits) == 1 else ""
 
 
-def site_name(site, reply, text, county=""):
-    """Apply the naming rule: project or facility name, or developer or Unnamed plus town or place."""
-    project, developer, town, place = (
-        name if flatten(name) in flatten(text) else ""
-        for name in (site[k].strip() for k in ("project_name", "developer", "town", "place")))
-    if project and is_name(project):
-        return project
-    facility = facility_for(site, reply, text)
-    if facility:
-        return facility
-    where = town or place or (county and f"{county} County")
-    return f"{developer or 'Unnamed'} {where}" if where else ""
+PARK = re.compile(r"\b(industrial|business) park$", re.I)
+ON_HOLD = re.compile(r"\b(on hold|paus(e|ed|ing)|suspend(ed|s)?)\b", re.I)
+POWER = re.compile(r"(\d[\d,]*(?:\.\d+)?)[\s-]*(MW|megawatts?|GW|gigawatts?)\b", re.I)
+UNIT = r"(?:[\s-]*(?:MW|megawatts?|GW|gigawatts?))?"
+VAGUE_BEFORE = re.compile(
+    r"(\b(at least|more than|over|above|exceed(s|ing)?|no less than|minimum of|between)"
+    rf"|\d{UNIT}\s*(to|-|\u2013|\u2014)|\bbetween\b.{{1,30}}\band)\s*$", re.I)
+VAGUE_AFTER = re.compile(r"^(\s*(to|-|\u2013|\u2014)\s*\d|\s*\+|\s*or more\b|-plus\b)", re.I)
 
 
-def clean_site(site, reply, text):
-    """Return (row values, reasons any were blanked)."""
-    row, blanked = {"site": ""}, []
-    for name in VALUES:
-        given, quote = site[name]["value"], site[name]["quote"]
-        value = clean_value(name, given)
-        reason = ""
-        if given.strip() and not value:
-            reason = "not an allowed value"
-        elif value and not quote_in(quote, text):
-            reason = "quote is not in the article"
-        elif value and name == "capacity_mw" and site[name]["measures"] != "this data center":
-            reason = f"measures {site[name]['measures']}"
-        elif value and name == "county" and not site[name]["site_is_in_it"]:
-            reason = "the site is not in it"
-        if reason:
-            blanked.append(f"{name} {given!r}: {reason}")
-            value = ""
-        row[name] = value
-    row["site"] = site_name(site, reply, text, row["county"])
+def number(text):
+    try:
+        value = float(text.strip().replace(",", ""))
+    except ValueError:
+        return None
+    return round(value, 6) if math.isfinite(value) and value > 0 else None
+
+
+def stated_mw(quote):
+    """Return {MW: True if exact, False for "at least 100 MW" or part of a range}."""
+    found = {}
+    for match in POWER.finditer(quote):
+        scale = 1000 if match[2].lower().startswith("g") else 1
+        vague = VAGUE_BEFORE.search(quote[:match.start()]) or VAGUE_AFTER.search(quote[match.end():])
+        found[round((number(match[1]) or 0) * scale, 6)] = not vague
+    return found
+
+
+def clean_figures(site, text):
+    """Return ([(covers, MW)], reasons any were dropped). MW is None if it is not exact."""
+    figures, dropped = [], []
+    for figure in site["mw_figures"]:
+        if figure["covers"] == "other":
+            continue
+        value, stated = number(figure["mw"]), stated_mw(figure["quote"])
+        if value and value not in stated and value * 1000 in stated:
+            value *= 1000  # the model copied a GW number
+        if not quote_in(figure["quote"], text):
+            dropped.append(f"mw {figure['mw']!r}: quote is not in the article")
+        elif not stated:
+            dropped.append(f"mw {figure['mw']!r}: no MW in the quote")
+        else:
+            figures.append((figure["covers"], value if stated.get(value) else None))
+    return figures, dropped
+
+
+def pick_capacity(status, figures, another_part_being_built=False):
+    """Return the one capacity that matches the status, or "" if none or several do."""
+    def sizes(covers):
+        return {mw for name, mw in figures if name == covers}
+
+    phase, running, total = sizes("phase being built"), sizes("running now"), sizes("full total")
+    if status == "operating":
+        match = running or (set() if another_part_being_built else total)
+    elif status == "under_construction":
+        match = phase or total
+    elif status in ("proposed", "cancelled"):
+        match = total or phase
+    else:
+        match = set() if phase or running else total
+    if len(match) != 1 or None in match:
+        return ""
+    return f"{match.pop():.10g}"
+
+
+def clean_status(site, text):
+    """Return (status, reason it was changed or "")."""
+    given = site["status"]
+    value = given["value"].strip()
+    if not value:
+        return "", ""
+    if value not in STATUSES:
+        return "", f"status {value!r}: not an allowed value"
+    if not quote_in(given["quote"], text):
+        return "", f"status {value!r}: quote is not in the article"
+    if value == "cancelled" and given["on_hold"] and ON_HOLD.search(text):
+        before = given["stage_before_hold"].strip()
+        before = before if before in STATUSES and before != "cancelled" else ""
+        return before, f"status 'cancelled': on hold, so {before or 'blank'}"
+    return value, ""
+
+
+def clean_county(site, text):
+    """Return (county, reason it was blanked or "")."""
+    given = site["county"]
+    value = re.sub(r"\s+County$", "", given["value"].strip())
+    if not value:
+        return "", ""
+    if not quote_in(given["quote"], text):
+        return "", f"county {value!r}: quote is not in the article"
+    if not given["site_is_in_it"]:
+        return "", f"county {value!r}: the site is not in it"
+    return value, ""
+
+
+def clean_names(site, text):
+    """Return the site with only names that are in the article and used for the right thing."""
+    site = dict(site)
+    for name in ("project_name", "developer", "town", "place"):
+        value = site[name].strip()
+        site[name] = value if flatten(value) in flatten(text) else ""
+    if site["developer_role"] == "only owns the property":
+        site["developer"] = ""
+    # "Alder" is not a town if the article only ever says "Alder County".
+    if site["town"] and not re.search(rf"\b{re.escape(site['town'])}\b(?!\s+County\b)", text, re.I):
+        site["town"], site["place"] = "", site["place"] or site["town"] + " County"
+    if PARK.search(site["project_name"]):
+        site["place"], site["project_name"] = site["project_name"], ""
+    if not is_name(site["project_name"]):
+        site["project_name"] = ""
+    return site
+
+
+def group_sites(sites):
+    """Put entries with the same developer and town together: they are one site."""
+    groups = {}
+    for i, site in enumerate(sites):
+        developer, town = flatten(site["developer"]), flatten(site["town"])
+        groups.setdefault((developer, town) if developer and town else i, []).append(site)
+    return list(groups.values())
+
+
+def site_name(group, sites, reply, text, county):
+    """Apply the naming rule: project or facility name, or developer or Unnamed plus place."""
+    for site in group:
+        if site["project_name"]:
+            return site["project_name"]
+    site, others = group[0], [s for s in sites if not any(s is g for g in group)]
+    where = site["town"] or site["place"] or (county and f"{county} County")
+    return (facility_for(site, others, reply, text)
+            or (f"{site['developer'] or 'Unnamed'} {where}" if where else ""))
+
+
+def clean_group(group, sites, reply, text):
+    """Return (row values, reasons any were blanked) for the entries that are one site."""
+    notes, statuses, counties, figures = [], [], set(), []
+    for site in group:
+        status, reason = clean_status(site, text)
+        county, county_reason = clean_county(site, text)
+        found, dropped = clean_figures(site, text)
+        notes += [r for r in (reason, county_reason) if r] + dropped
+        statuses.append(status)
+        counties |= {county} - {""}
+        figures.append(found)
+    # The furthest stage wins, so a site with any part operating is operating.
+    status = next((s for s in STATUSES if s in statuses), "")
+    building = (any(s["another_part_being_built"] for s in group)
+                or "under_construction" in statuses)
+    matching = [f for s, found in zip(statuses, figures) if s == status for f in found]
+    county = counties.pop() if len(counties) == 1 else ""
+    row = {"site": site_name(group, sites, reply, text, county), "status": status,
+           "capacity_mw": pick_capacity(status, matching, building), "county": county}
     if not row["site"] and any(row[name] for name in VALUES):
-        blanked.append("row dropped: no project name, town or place from the article")
-    return row, blanked
+        notes.append("row dropped: no project name, town or place from the article")
+    return row, notes
 
 
 def extract(article, contents, ask):
@@ -248,12 +378,11 @@ def extract(article, contents, ask):
     if len(text) > MAX_CHARS:
         raise ValueError(f"longer than {MAX_CHARS} characters")
     reply = json.loads(ask(instructions(), text))
+    sites = [clean_names(s, text) for s in reply["sites"] if s["kind"] == "data center"]
     rows, blanked = [], []
-    for site in reply["sites"]:
-        if site["kind"] != "data center":
-            continue
-        row, reasons = clean_site(site, reply, text)
-        blanked += [f"{row['site']}: {reason}" for reason in reasons]
+    for group in group_sites(sites):
+        row, notes = clean_group(group, sites, reply, text)
+        blanked += [f"{row['site']}: {note}" for note in notes]
         if row["site"] and any(row[name] for name in VALUES):
             rows.append({"article": article, "url": url, **row})
     # A row with only article and url shows that the article was read.

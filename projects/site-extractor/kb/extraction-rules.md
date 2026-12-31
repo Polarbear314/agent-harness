@@ -15,7 +15,8 @@ field blank. A blank is fine. A wrong value is not.
 
 - One row per data center site, if the article gives its capacity, status or county.
 - Skip a site that is only mentioned.
-- Several buildings on one campus are one site.
+- Several buildings on one campus are one site. So are entries with the same developer and
+  town. If any part is operating, the site is operating.
 - Skip company-wide and statewide totals.
 
 ## site
@@ -23,9 +24,10 @@ field blank. A blank is fine. A wrong value is not.
 Use the first of these that the article gives:
 
 1. The project or campus name, in full and exactly as written. Keep words like `Campus` or
-   `Data Center` when they are part of the name. Do not add the developer to it.
+   `Data Center` when they are part of the name. Do not add the developer to it. An
+   industrial or business park is a place, not a project name.
 2. The developer plus the town: `Acme Wiscasset`. The developer is the company that is
-   building, planning or running the site.
+   building, planning or running the site, not someone who only owns the property.
 3. The developer plus the place the article does give, only if it gives no town. A place is
    a lake, business park or county, for example: `Acme Heron Lake`.
 4. `Unnamed` plus the town or place, only if the article names no developer: `Unnamed Wiscasset`
@@ -39,10 +41,10 @@ Use one of these four values, or leave it blank. Never use `rumored` or `unknown
 | `operating` | Running now |
 | `under_construction` | Being built now |
 | `proposed` | Planned, or approved but not yet being built |
-| `cancelled` | Cancelled, withdrawn or rejected |
+| `cancelled` | Withdrawn or rejected, or the article says the project is over |
 
-A paused project keeps its last clear stage. If one phase is operating while another is
-being built, the status is `operating`.
+A project that is paused or on hold keeps its last clear stage, even if a company has left it.
+If one phase is operating while another is being built, the status is `operating`.
 
 ## capacity_mw
 
@@ -63,7 +65,7 @@ Write a plain number in MW, with no unit. Pick the number that matches the statu
 - First check what the MW measures. MW of a power plant, substation or grid connection is
   not the site's capacity, even if it only serves that site. Leave capacity blank, unless
   the article says it is the data center's own capacity or demand.
-- Not clear which number matches the status: leave it blank.
+- Not clear which number matches the status, or two could match: leave it blank.
 - Never work out MW from square feet, cost or number of buildings.
 
 ## county

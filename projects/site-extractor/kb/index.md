@@ -11,5 +11,6 @@ description: "Everything specific to Site Extractor."
 * [Spec](spec.md) - Who it is for, what done looks like, what is out of scope
 * [Extraction rules](extraction-rules.md) - How to turn one news article into rows of site, capacity, status and county
 * [Decisions](decisions.md) - Choices made and why
+* [Practice run decisions](practice-decisions.md) - Choices made while tuning on, and after, the made-up practice articles
 * [First decisions](first-decisions.md) - Early choices: the practice set, hard cases, fields, file layout and what counts as a value
 * [Log](log.md) - What changed, newest first
