@@ -10,6 +10,24 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Plan for a test on 32 new real articles, written before running it
+
+- **One run of the frozen version,** commit `238d7ee`, on 32 new articles: 85 sites, 158
+  facts. No tuning afterwards on these articles. Report whatever comes out.
+- **Targets are for facts:** 95% correct, 80% found.
+- **Main score:** facts, after pairing each output site with the answer for the same real
+  site. Pairing uses only article and site names, with the facts hidden. Facts on a site that
+  pairs with no answer count as wrong. Each site is paired at most once.
+- **Also report:** the scorer's strict score, site names, the main site of each article versus
+  other sites, and Data Center Dynamics articles versus all others.
+- **Uncertainty:** report the one-sided 95% exact binomial lower bound for facts correct. Facts
+  from the same article are not fully independent, so the true uncertainty is larger.
+- **Answers:** drafted by one AI and checked by another before the tool ran. The owner checks a
+  random sample of 20 sites by hand, and that result is reported too.
+- **Missing article:** one more article could not be downloaded.
+- **SHA-256 of the locked answers:**
+  `170a2b520cdf338d858cdca4d1878700c2c6b0c76ae125b537d5eaac87a226f6`
+
 ## 2026-12-31: Bitcoin mining is out, chosen by the owner
 
 - **Skip Bitcoin and other crypto mining sites.** The owner left one out of the answer key
@@ -31,44 +49,6 @@ Newest first. Give each one a date, the choice, the option not taken, and the re
 - **Comparison:** Claude runs once on all 10 real articles with the same prompt, rules and
   script checks. The prompt was tuned for qwen, not for Claude.
 
-## 2026-12-31: Tuned on the 7 real articles, two rounds
-
-Round 1 is kept. These are tuning scores, so they are not a fair test of new articles.
-
-| Facts | Correct | Found |
-|---|---|---|
-| Untuned (official) | 80.0% (16 of 20) | 88.9% (16 of 18) |
-| Round 1 (kept) | 100% (16 of 16) | 88.9% (16 of 18) |
-| Round 2 (dropped) | 88.9% (16 of 18) | 88.9% (16 of 18) |
-
-- **Capacity:** the model lists every MW figure with a quote and what it covers. The script
-  picks the one that matches the status. Two possible matches, "at least", or a range: blank.
-- **Merging:** entries with the same developer and town are one site. If any part is
-  operating, the site is operating. Known limit: two truly separate sites that share both
-  are merged too.
-- **Status:** `cancelled` means withdrawn, rejected or over. If the article says the project is
-  on hold or paused, it keeps the stage it had before.
-- **Names:** a property owner is not a developer. An industrial or business park is a place.
-- **Round 2** asked for the owner by name and a quote for the developer. It fixed one name
-  but added wrong facts, on real and practice articles.
-- **The model varies between runs,** even with the same prompt and seed. Four practice runs of
-  round 1 on 01 to 07 were all 100% correct, but found 100% once and 95% three times.
-
-## 2026-12-31: First run on real news
-
-- **Official untuned result:** facts 80.0% correct (16 of 20) and 88.9% found (16 of 18) on
-  7 real articles. `qwen3.5:9b`, one run on 2026-12-31. It missed the 95% target and passed
-  the 80% one. Later scores on these 7 are tuning scores and do not replace it.
-- **Article r05 supports both readings,** `proposed` and `cancelled`. The owner kept the
-  answer already in the private key.
-
-## 2026-12-31: Chosen by the owner before any run on real articles
-
-- **The 95% and 80% targets apply to facts only.** Site names and the strict score are
-  reported beside them, with no pass mark. No real article had been run when this was
-  decided. The practice result was judged on the strict score, and that does not change.
-- **No town in the article:** use the developer plus the place it does give, such as a lake,
-  business park or county. Before, such a site had no name and its row was dropped.
-
-Older choices are in [practice run decisions](practice-decisions.md) and
+Older choices are in [real news tuning decisions](tuning-decisions.md),
+[practice run decisions](practice-decisions.md) and
 [first decisions](first-decisions.md).
