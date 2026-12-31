@@ -1,7 +1,9 @@
 # Your lessons
 
-None yet. When something fails and takes more than one try to fix, add a page here using
+When something fails and takes more than one try to fix, add a page here using
 [the page format](../process/write-a-kb-page.md), and list it in this section.
+
+* [Small models skip pages](small-models-skip-pages.md) - A local model answers without opening the page it was told to read, or keeps reading and never answers
 
 # Deployment lessons from cc-harness
 

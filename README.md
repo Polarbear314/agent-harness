@@ -71,7 +71,28 @@ The repo is also a normal folder of markdown, so it opens as an Obsidian vault.
 
 ## Results
 
-No runs recorded yet. Add the table that `evals/run.py` prints.
+A 9B open model (`qwen3.5:9b`) running on a 16 GB MacBook Pro, 10 runs per row, 2026-12-30:
+
+| Task | Finds the page itself | Handed the page |
+|---|---|---|
+| Write a page in this repo's format | 6/10 | **10/10** |
+| Answer from a written procedure | 5/10 | **10/10** |
+
+**The model could use the knowledge, but could not reliably find it.** So the cloud model
+names the pages when it plans, and a script hands them over with each task. On the first task
+this also cut the tokens read by 88% (15,801 to 1,823).
+
+Three tasks that need no page from the repo:
+
+| Task | Passed | After one retry |
+|---|---|---|
+| Extract facts to JSON | 10/10 | not tried |
+| Small Python function, checked by tests | 9/10 | 10/10 |
+| Multi-step unit math | 10/10 | not tried |
+
+What this does not show: the tasks are small, the setup was improved using these same tasks,
+and no cloud model has been run on them yet. Results also vary. An earlier run the same day
+scored 8/10 on extraction and 6/10 on Python.
 
 ## Credits
 

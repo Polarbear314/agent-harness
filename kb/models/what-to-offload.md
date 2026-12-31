@@ -45,4 +45,15 @@ cloud model.
 
 ## Measured results
 
-None yet. Add one row per task after each run: date, task, model, passes, tokens.
+`qwen3.5:9b`, 2026-12-30, 10 runs each. Add rows after each new run.
+
+| Task | Setup | Passed | After one retry |
+|---|---|---|---|
+| Extract facts to JSON | Rules only | 10/10 | not tried |
+| Write a page in our format | Page handed over | 10/10 | 10/10 |
+| Answer from a procedure | Page handed over | 10/10 | not tried |
+| Small Python function | Rules only | 9/10 | 10/10 |
+| Unit math | Rules only | 10/10 | not tried |
+
+These are small tasks. An earlier run that day, before some fixes, had 8/10 on extraction and
+6/10 on Python, so keep a check on both. Not yet compared with a cloud model.

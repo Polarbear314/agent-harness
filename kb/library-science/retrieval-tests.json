@@ -16,5 +16,6 @@
   {"question": "Ollama forgets its instructions halfway through", "pages": ["models/local-setup.md"]},
   {"question": "What do I do before I stop working for the day?", "pages": ["process/close-a-session.md"]},
   {"question": "The website loads slowly because of big videos", "pages": ["deployment/fast-pages.md"]},
-  {"question": "Set up a cloud sandbox so tools are installed when it starts", "pages": ["deployment/agent-environments.md"]}
+  {"question": "Set up a cloud sandbox so tools are installed when it starts", "pages": ["deployment/agent-environments.md"]},
+  {"question": "The local model ignored the page I told it to read", "pages": ["lessons/small-models-skip-pages.md"]}
 ]
