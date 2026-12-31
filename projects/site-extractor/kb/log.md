@@ -13,6 +13,7 @@
 * **Update**: Added the crypto mining rule and closed the project.
 * **Update**: Wrote the plan for a test on 32 new real articles, before running it. Split off `tuning-decisions.md`.
 * **Update**: Corrected that plan before scoring: new answer key, AI-checked only.
+* **Update**: Scored the test on 32 new real articles. It missed both targets.
 
 ## 2026-12-30
 
