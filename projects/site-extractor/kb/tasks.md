@@ -58,7 +58,7 @@ Check: python3 -m unittest tests.test_extract
 Model: cloud
 Status: open
 Files: answers.csv, holdout.txt
-Do: The owner fills in both files by hand. The agent only reports format problems and never adds or changes an answer.
+Do: Both files now hold the made-up practice set described in kb/decisions.md. Only report format problems. Never add or change an answer.
 Check: answers.csv has 10 different article names, holdout.txt lists 3 of them, and every status is blank or on the list in kb/extraction-rules.md
 
 ## 6. Tune on the other 7 articles

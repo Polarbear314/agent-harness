@@ -1,1 +1,12 @@
 article,url,site,capacity_mw,status,county
+01,https://example.com/practice-01,Harlow Data Center,48,operating,Kessler
+02,https://example.com/practice-02,Project Juniper,1200,proposed,Brandt
+03,https://example.com/practice-03,Corvane Ellery,90,under_construction,
+04,https://example.com/practice-04,Stillwater Campus,250,cancelled,Dorsey
+05,https://example.com/practice-05,Dunmore Campus,36,operating,Pruett
+05,https://example.com/practice-05,Brightwell Cassel,,proposed,
+06,https://example.com/practice-06,Ironwood Data Center,,under_construction,Vance
+07,https://example.com/practice-07,Redfern Technology Park,60,operating,Sutter
+08,https://example.com/practice-08,Lindqvist Data Center,22,operating,Orland
+09,https://example.com/practice-09,Halvorsen Pine Ferry,75,under_construction,
+10,https://example.com/practice-10,Unnamed Quarry Falls,,proposed,Tolland

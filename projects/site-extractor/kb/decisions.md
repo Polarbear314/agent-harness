@@ -10,6 +10,16 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Practice set first, chosen by the owner
+
+- **Made-up articles for the first run.** The owner asked Claude to supply the 10 articles
+  and the answers. Claude invented them and fixed the facts before writing each story, so
+  the answers do not depend on a model reading anything. Their URLs start with
+  `https://example.com/practice-`.
+- **What a good score means:** the scripts work and the model can follow the rules. It does
+  not show that it works on real news. For that, the owner replaces the articles,
+  `answers.csv` and `holdout.txt` with real ones and fills in the answers by hand.
+
 ## 2026-12-31: Chosen by the owner
 
 - **One phase operating, another being built:** status is `operating` and capacity is only
