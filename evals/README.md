@@ -4,7 +4,8 @@ Runs the same tasks on different models and scores them with code. This answers 
 questions:
 
 - **Do the files help?** Compare `bare` (the prompt alone) with `harness` (the prompt
-  plus `AGENTS.md` and a tool to read files in this repo).
+  plus `AGENTS.md` and a tool to read files in this repo). `guided` also hands over the
+  pages a planner would name, as `scripts/next_task.py` does.
 - **Can this task move to a local model?** Compare `local` with `cloud`.
 
 ## Run
@@ -39,6 +40,8 @@ Add a JSON file to `tasks/`. Use real work that you want to offload.
 | `contains` | Strings the answer must include (upper and lower case count) |
 | `regex` | Patterns the answer must match |
 | `json_equals` | The answer must contain this exact JSON value |
+| `pages` | Pages to hand over in `guided` mode. Without it, that mode is skipped |
+| `retry` | If true, a failed check is shown to the model once so it can fix its answer |
 | `python_tests` | Code run after the model's function. Needs `--allow-code` |
 
 Every check in a task must pass. The model cannot read `evals/`, so it cannot see the

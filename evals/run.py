@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 MAX_TURNS = 10
 MAX_FILE = 12000
+MODES = ["bare", "harness", "guided"]
 
 TOOLS = [
     {"type": "function", "function": {
@@ -69,15 +70,25 @@ def call(config, messages, tools):
         return json.load(response)
 
 
-def ask(config, prompt, mode):
-    messages = [{"role": "user", "content": prompt}]
-    if mode == "harness":
+def opening(task, mode):
+    """The first messages: the prompt alone, plus the rules, plus the pages a planner would name."""
+    messages = [{"role": "user", "content": task["prompt"]}]
+    if mode != "bare":
         rules = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         messages.insert(0, {"role": "system", "content":
                             rules + "\nUse read_file and list_dir to open files in this repo."})
-    stats = {"input": 0, "output": 0, "files": []}
-    for _ in range(MAX_TURNS):
-        reply = call(config, messages, TOOLS if mode == "harness" else None)
+    if mode == "guided":
+        pages = "\n\n".join(f"--- {p} ---\n{(ROOT / p).read_text(encoding='utf-8')}"
+                            for p in task["pages"])
+        messages[-1]["content"] += f"\n\nThese pages are already open for you:\n\n{pages}"
+    return messages
+
+
+def ask(config, messages, mode, stats):
+    """Let the model read files until it answers. Adds to messages and stats."""
+    opened = set()
+    for turn in range(MAX_TURNS):
+        reply = call(config, messages, TOOLS if mode != "bare" else None)
         usage = reply.get("usage") or {}
         stats["input"] += usage.get("prompt_tokens") or 0
         stats["output"] += usage.get("completion_tokens") or 0
@@ -85,15 +96,22 @@ def ask(config, prompt, mode):
         calls = message.get("tool_calls") or []
         if not calls:
             messages.append({"role": "assistant", "content": message.get("content") or ""})
-            return message.get("content") or "", stats, messages
+            return message.get("content") or ""
         messages.append({"role": "assistant", "content": message.get("content") or "",
                          "tool_calls": calls})
         for item in calls:
             function = item["function"]
-            stats["files"].append(f"{function['name']} {function.get('arguments')}")
-            messages.append({"role": "tool", "tool_call_id": item.get("id", ""),
-                             "content": use_tool(function["name"], function.get("arguments"))})
-    return "", stats, messages
+            wanted = f"{function['name']} {function.get('arguments')}"
+            stats["files"].append(wanted)
+            if turn >= MAX_TURNS - 3:
+                content = "Reading limit reached. Answer now with what you have."
+            elif wanted in opened:
+                content = "You already opened this. Its contents are above. Do not open it again."
+            else:
+                content = use_tool(function["name"], function.get("arguments"))
+            opened.add(wanted)
+            messages.append({"role": "tool", "tool_call_id": item.get("id", ""), "content": content})
+    return ""
 
 
 def json_values(text):
@@ -114,7 +132,7 @@ def score(task, answer):
     """Return a list of failed checks. Empty means pass."""
     answer = re.sub(r"<think>.*?</think>", "", answer, flags=re.S)
     if not answer.strip():
-        return ["no answer"]
+        return ["no answer (kept reading files, or stopped early)"]
     failed = [f"missing: {s}" for s in task.get("contains", []) if s not in answer]
     failed += [f"no match: {p}" for p in task.get("regex", []) if not re.search(p, answer)]
     if "json_equals" in task and task["json_equals"] not in list(json_values(answer)):
@@ -141,7 +159,7 @@ def compare(rows, save):
     """Print how each row differs from the saved baseline, then save if asked."""
     path = HERE / "baseline.json"
     saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    for model, task, mode, result, tokens_in, tokens_out, _ in rows:
+    for model, task, mode, result, _, tokens_in, tokens_out, _ in rows:
         passed, runs = map(int, result.split("/"))
         now, key = {"passed": passed, "runs": runs, "tokens": tokens_in + tokens_out}, f"{model} {task} {mode}"
         old = saved.get(key)
@@ -167,7 +185,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", action="append", required=True, choices=models)
     parser.add_argument("--task", action="append", choices=tasks)
-    parser.add_argument("--mode", action="append", choices=["bare", "harness"])
+    parser.add_argument("--mode", action="append", choices=MODES)
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--save-baseline", action="store_true",
                         help="record these results to compare later runs against")
@@ -188,32 +206,44 @@ def main():
             if "python_tests" in task and not args.allow_code:
                 print(f"skipped {task_name}: needs --allow-code")
                 continue
-            for mode in args.mode or ["bare", "harness"]:
-                passed = tokens_in = tokens_out = 0
+            for mode in args.mode or MODES:
+                if mode == "guided" and not task.get("pages"):
+                    continue
+                passed = repaired = tokens_in = tokens_out = 0
                 started = time.time()
                 for run in range(args.runs):
                     try:
-                        answer, stats, messages = ask(models[name], task["prompt"], mode)
+                        stats = {"input": 0, "output": 0, "files": []}
+                        messages = opening(task, mode)
+                        failed = score(task, ask(models[name], messages, mode, stats))
+                        second = None
+                        if failed and task.get("retry"):
+                            messages.append({"role": "user", "content":
+                                             "The check failed: " + "; ".join(failed) +
+                                             "\nFix it. Reply with only the corrected answer."})
+                            second = score(task, ask(models[name], messages, mode, stats))
                     except urllib.error.HTTPError as error:
                         sys.exit(f"{name}: HTTP {error.code}: {error.read().decode(errors='replace')[:500]}")
                     except (urllib.error.URLError, TimeoutError) as error:
                         sys.exit(f"{name}: cannot reach {models[name]['base_url']}: {error}")
-                    failed = score(task, answer)
                     passed += not failed
+                    repaired += not failed or second == []
                     tokens_in += stats["input"]
                     tokens_out += stats["output"]
                     raw.append({"model": name, "task": task_name, "mode": mode, "run": run + 1,
-                                "failed": failed, "stats": stats, "messages": messages})
+                                "failed": failed, "after_retry": second, "stats": stats, "messages": messages})
                     print(f"{name:8} {task_name:16} {mode:8} {'pass' if not failed else 'FAIL'}"
-                          f"  {'; '.join(failed)[:140]}")
+                          f"  {'; '.join(failed)[:140]}"
+                          + ("" if second is None else "  -> fixed on retry" if not second else "  -> still failing"))
                 rows.append((models[name]["model"], task_name, mode, f"{passed}/{args.runs}",
+                             f"{repaired}/{args.runs}" if task.get("retry") else "-",
                              tokens_in // args.runs, tokens_out // args.runs,
                              f"{(time.time() - started) / args.runs:.1f}"))
     if not rows:
         sys.exit("Nothing ran.")
 
-    table = ["| Model | Task | Mode | Passed | Tokens in | Tokens out | Seconds |",
-             "|---|---|---|---|---|---|---|"]
+    table = ["| Model | Task | Mode | Passed | After one retry | Tokens in | Tokens out | Seconds |",
+             "|---|---|---|---|---|---|---|---|"]
     table += ["| " + " | ".join(map(str, row)) + " |" for row in rows]
     stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")
     (HERE / "results" / "raw").mkdir(parents=True, exist_ok=True)

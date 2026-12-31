@@ -8,13 +8,15 @@ timestamp: "{{DATE}}"
 
 # Tasks
 
-Do them in order. Status is `open` or `done`. Copy this shape for each new task:
+Do them in order. Status is `open` or `done`. `Pages` is optional: paths from the
+repo root, printed with the task. Copy this shape for each new task:
 
 ```
 ## 2. Short name
 Model: local
 Status: open
 Files: src/parse.py, tests/test_parse.py
+Pages: kb/deployment/verify.md
 Do: What to change, and what the result looks like.
 Check: python3 -m unittest tests.test_parse
 ```

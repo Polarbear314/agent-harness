@@ -12,7 +12,7 @@ what you remember about a tool or convention if a page here covers it.
    `index.md`, then open only the page you need.
    Not sure which? Run `python3 scripts/library.py find "<question>"`.
 3. Stop reading when you can answer. Two or three pages is normal. Never load
-   the whole `kb/`.
+   the whole `kb/`, and never open the same file twice.
 
 If your request matches a row below, open that page BEFORE you answer, even for a quick
 question. This table only names the pages. It does not tell you what they say. Never say

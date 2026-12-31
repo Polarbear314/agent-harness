@@ -21,6 +21,8 @@ Both models read the same files. They pass work to each other through the projec
 
 - One task changes one or two files and fits in one session.
 - List every file to read. Do not make the local model search for them.
+- Name the one or two `kb/` pages it needs in `Pages:`. The script prints their contents,
+  because small models often answer without opening a page they were told to read.
 - Say exactly what the result looks like. Include an example if the format matters.
 - The check is a command with a clear pass or fail. If you cannot write one, mark
   the task `cloud`.

@@ -43,7 +43,8 @@ Set every name in `.env.example` on the host before deploying.
 
 `type` is one of: `Concept`, `Policy`, `Playbook`, `Reference`, `Lesson`, `Decision`.
 
-Choose tags from [the vocabulary](../library-science/controlled-vocabulary.md).
+Use one to three short tags. You do not need to look them up: the linter names the right
+one if yours is not [on the list](../library-science/controlled-vocabulary.md).
 
 ## Lessons have three sections
 

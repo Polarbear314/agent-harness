@@ -4,7 +4,8 @@
 Usage: python3 scripts/next_task.py <slug> [local|cloud]
 
 Tasks run in order. If the next open task is for the other model, this says so
-instead of skipping ahead.
+instead of skipping ahead. It also prints the pages the task names, so a small
+model does not have to remember to open them.
 """
 import re
 import sys
@@ -34,7 +35,16 @@ def problems(text):
                 found.append(f"task '{heading}' has no {name}")
             elif name in ALLOWED and fields[name] not in ALLOWED[name]:
                 found.append(f"task '{heading}': {name} must be {' or '.join(sorted(ALLOWED[name]))}")
+        for name in pages(fields):
+            path = (ROOT / name).resolve()
+            if ROOT not in path.parents or not path.is_file():
+                found.append(f"task '{heading}': no such page: {name}")
     return found
+
+
+def pages(fields):
+    """Optional Pages: field. Paths from the repo root, separated by commas."""
+    return [p.strip() for p in fields.get("Pages", "").split(",") if p.strip()]
 
 
 def main():
@@ -53,6 +63,8 @@ def main():
             print(f"Stop. The next task, '{heading}', is for the {fields['Model']} model.")
             return
         print(f"## {heading}\n{body}\n\nPaths are inside projects/{sys.argv[1]}/. Do only this task.")
+        for name in pages(fields):
+            print(f"\n--- {name} (already open for you) ---\n{(ROOT / name).read_text(encoding='utf-8')}")
         return
     print("No open tasks.")
 

@@ -11,5 +11,11 @@
     "(?m)^## Why\\s*$",
     "(?m)^## Rule\\s*$"
   ],
-  "contains": ["database is locked"]
+  "contains": [
+    "database is locked"
+  ],
+  "retry": true,
+  "pages": [
+    "kb/process/write-a-kb-page.md"
+  ]
 }

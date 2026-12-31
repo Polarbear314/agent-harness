@@ -1,4 +1,5 @@
 {
   "prompt": "Write a Python function merge_ranges(ranges) that takes a list of (start, end) integer tuples in any order and returns a sorted list of tuples with overlapping or touching ranges merged. (1, 3) and (3, 5) touch. (1, 3) and (4, 5) do not. Do not change the input list. An empty list returns an empty list. Reply with one Python code block.",
-  "python_tests": "assert merge_ranges([]) == []\nassert merge_ranges([(1, 3), (3, 5)]) == [(1, 5)]\nassert merge_ranges([(1, 3), (4, 5)]) == [(1, 3), (4, 5)]\nassert merge_ranges([(8, 9), (1, 10), (2, 3)]) == [(1, 10)]\nassert merge_ranges([(5, 6), (-2, 0), (0, 1)]) == [(-2, 1), (5, 6)]\ndata = [(3, 4), (1, 2)]\nmerge_ranges(data)\nassert data == [(3, 4), (1, 2)]"
+  "python_tests": "assert merge_ranges([]) == []\nassert merge_ranges([(1, 3), (3, 5)]) == [(1, 5)]\nassert merge_ranges([(1, 3), (4, 5)]) == [(1, 3), (4, 5)]\nassert merge_ranges([(8, 9), (1, 10), (2, 3)]) == [(1, 10)]\nassert merge_ranges([(5, 6), (-2, 0), (0, 1)]) == [(-2, 1), (5, 6)]\ndata = [(3, 4), (1, 2)]\nmerge_ranges(data)\nassert data == [(3, 4), (1, 2)]",
+  "retry": true
 }
