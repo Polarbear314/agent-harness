@@ -14,6 +14,7 @@ description: "Everything specific to Site Extractor."
 * [Test on 32 new articles](new-articles-test.md) - Both targets missed on 32 new real articles: 68.0% of facts correct, 66.7% found
 * [Plan for the 32-article test](new-articles-plan.md) - The plan for the test on 32 new articles, and its correction, both written before scoring
 * [Version 2 results](version-2-results.md) - Version 2 on 10 held-back articles: 95.0% of facts correct, but only 48.7% found
+* [Version 2 final test plan](version-2-final-plan.md) - Why the held-back run missed sites, and the plan for the final test, both written before running it
 * [Decisions](decisions.md) - Choices made and why
 * [Real news tuning decisions](tuning-decisions.md) - Choices made before and while tuning on the first 7 real articles, and the plan for the final test
 * [Practice run decisions](practice-decisions.md) - Choices made while tuning on, and after, the made-up practice articles

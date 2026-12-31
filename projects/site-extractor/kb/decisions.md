@@ -26,6 +26,11 @@ Newest first. Give each one a date, the choice, the option not taken, and the re
 - **Three fixes:** only sites the article is about; approved or permitted means proposed; power
   supply is never the site's capacity.
 
+## 2026-12-31: Final test of version 2, planned before running it
+
+One run of the frozen version on 30 new articles, mainly about one project each. The plan is in
+[version 2 final test plan](version-2-final-plan.md).
+
 ## 2026-12-31: Version 2 tuning rounds
 
 Scored on the 22 tuning articles, so these are not a fair test of new articles. All rows use

@@ -26,7 +26,8 @@ Frozen at commit `2549e16`, then run once on 10 articles kept out of tuning.
 
 - **The found score did not carry over.** The tuning result was too good. The tool gave 10
   sites where the answers have 18.
-- **Why is not known.** Nobody has opened the held-back articles, answers or output.
+- **Why:** mostly one roundup of 9 sites that the model took for an article about one site. See
+  [the final test plan](version-2-final-plan.md), written after this run.
 - **20 facts is few.** The one-sided 95% lower bound for correct is 78.4%.
 - **The answers are AI-checked, not human-verified.**
 - **The real test** is still a later run on new articles.
