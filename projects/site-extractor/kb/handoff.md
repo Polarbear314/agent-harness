@@ -26,13 +26,14 @@ Two mistakes, both in set-aside articles:
 - **10:** the county `Tolland` was right, but the script blanked it. The model ended its
   quote with "...", so the quote was not found in the article.
 
-Nothing was changed after this run, as the owner asked.
+This is the official practice result. Afterwards the owner asked for changes to the quote
+check, site names and scorer, listed in [decisions](decisions.md). They were tested only on
+new made-up examples, so there is no new score.
 
 ## Next
 
-The owner decides what to do about task 7. Any fix needs new set-aside articles to test it,
-because the results on these 3 are now known. The next step planned is 10 real articles,
-with answers filled in by hand.
+The owner replaces the practice set with 10 real articles, answers them by hand, and picks
+3 new ones to set aside. Do not test on 08 to 10 again, because their results are known.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.

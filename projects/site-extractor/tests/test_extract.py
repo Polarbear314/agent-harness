@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.extract import REPO, extract, instructions, run
+from src.extract import REPO, extract, facility_names, instructions, quote_in, run
 
 ARTICLE = """https://example.com/a1
 Acme has begun building the 100 MW first phase of its Wiscasset data center.
@@ -41,7 +41,8 @@ BUILDING = fact("under_construction", "has begun building")
 
 
 def fake(*sites):
-    return lambda system, text: json.dumps({"sites": list(sites)})
+    listed = [f"{s['developer']} {s['town']}" for s in sites]
+    return lambda system, text: json.dumps({"data_centers": listed, "sites": list(sites)})
 
 
 class Extract(unittest.TestCase):
@@ -119,10 +120,75 @@ class Extract(unittest.TestCase):
 
     def test_model_gets_the_rules_and_not_the_url(self):
         seen = []
-        extract("a1", ARTICLE, lambda system, text: seen.append((system, text)) or '{"sites": []}')
+        extract("a1", ARTICLE, lambda system, text: seen.append((system, text)) or 
+                '{"data_centers": [], "sites": []}')
         self.assertIn("# Extraction rules", seen[0][0])
         self.assertNotIn("timestamp:", instructions())
         self.assertNotIn("example.com", seen[0][1])
+
+
+class Quotes(unittest.TestCase):
+    TEXT = "Tovar filed plans with the Larch County clerk on Monday, and the plans show six halls."
+
+    def test_accepts_dots_at_either_end(self):
+        for quote in ("Tovar filed plans with the Larch County clerk...",
+                      "...with the Larch County clerk on Monday",
+                      "\u2026 the plans show six halls \u2026",
+                      "\"...the plans show six halls\""):
+            self.assertTrue(quote_in(quote, self.TEXT), quote)
+
+    def test_rejects_dots_with_missing_text_or_under_three_words(self):
+        for quote in ("...", "\u2026", "", "Larch County...", "...six halls...",
+                      "Tovar filed plans with the Birch County clerk...",
+                      "Tovar filed plans ... show six halls"):
+            self.assertFalse(quote_in(quote, self.TEXT), quote)
+
+    def test_short_quote_without_dots_still_works(self):
+        self.assertTrue(quote_in("Larch County", self.TEXT))
+
+
+class FacilityNames(unittest.TestCase):
+    def name(self, text, *sites, listed=None):
+        listed = listed or [f"{s['developer']} {s['town']}" for s in sites]
+        reply = json.dumps({"data_centers": listed, "sites": list(sites)})
+        rows, _, _ = extract("a1", "https://example.com/a1\n" + text, lambda *_: reply)
+        return [r["site"] for r in rows]
+
+    def tovar(self, town="Bellhaven", project_name=""):
+        return site(town, project_name, "Tovar", status=fact("operating", "is running"))
+
+    def test_finds_names_in_text(self):
+        for text, wanted in (
+                ("Staff at the Fenwick Data Center cheered.", ["Fenwick Data Center"]),
+                ("Tovar's Orrin Vale Campus is full.", ["Orrin Vale Campus"]),
+                ("The Tovar Fenwick Campus grew. Fenwick Campus is full.", ["Fenwick Campus"]),
+                ("It left Orrin. St. Fenwick Campus is full.", ["St. Fenwick Campus"]),
+                ("The Data Center is full. Tovar's Campus is too.", []),
+                ("Tovar runs a data center and a campus in Bellhaven.", []),
+                ("It is next to the Bellhaven College Campus.", []),
+                ("Tovar Opens Huge Fenwick Data Center\n\nIt is running.", [])):
+            self.assertEqual(facility_names(text), wanted, text)
+
+    def test_used_before_developer_plus_town(self):
+        text = "The Tovar Data Center in Bellhaven is running."
+        self.assertEqual(self.name(text, self.tovar()), ["Tovar Data Center"])
+        self.assertEqual(self.name(text, self.tovar(project_name="Tovar site")), ["Tovar Data Center"])
+
+    def test_name_the_model_listed_for_the_only_site(self):
+        text = "Tovar's Fenwick Campus is running in Bellhaven."
+        self.assertEqual(self.name(text, self.tovar(), listed=["Fenwick Campus"]), ["Fenwick Campus"])
+
+    def test_a_different_sites_name_is_not_used(self):
+        text = "Tovar is running in Bellhaven. Its Fenwick Campus is running in Orrin."
+        both = [self.tovar(), self.tovar("Orrin", "Fenwick Campus")]
+        self.assertEqual(self.name(text, *both), ["Tovar Bellhaven", "Fenwick Campus"])
+        # The model listed the other site but gave no entry for it.
+        self.assertEqual(self.name(text, self.tovar(), listed=["Tovar Bellhaven", "Fenwick Campus"]),
+                         ["Tovar Bellhaven"])
+
+    def test_falls_back_when_no_facility_is_named(self):
+        self.assertEqual(self.name("Tovar is running in Bellhaven.", self.tovar()),
+                         ["Tovar Bellhaven"])
 
 
 class Run(unittest.TestCase):

@@ -114,6 +114,15 @@ def flatten(text):
     return re.sub(r"\s+", " ", re.sub("[\"'\u2018\u2019\u201c\u201d]", "", text)).strip().lower()
 
 
+def quote_in(quote, text):
+    """True if the article has this quote. A quote may start or end with "..."."""
+    quote = flatten(quote)
+    words = re.sub(r"^(\.{3,}|\u2026)|(\.{3,}|\u2026)$", "", quote).strip()
+    if words != quote and len(words.split()) < 3:
+        return False
+    return bool(words) and words in flatten(text)
+
+
 def is_name(phrase):
     """True for "Port of Bath Campus". False for a description, like "Acme site in Bath"."""
     return not any(w.islower() and w not in ("of", "the", "at", "and") for w in phrase.split())
@@ -133,26 +142,84 @@ def clean_value(name, value):
     return value
 
 
-def site_name(site, text):
-    """Apply the naming rule: project name, or developer plus town, or Unnamed plus town."""
+FACILITY = re.compile(
+    r"(?:(?:(?:St|Mt|Ft|[A-Z])\.|[A-Z][\w&\u2019'-]*)[ \n])+(?:Data Cent(?:er|re)|Campus|Tech(?:nology)? Park)(?: Campus)?\b")
+NOT_IN_NAME = set("The A An At In On Of For To By From Near With Inside Its Their Our This That "
+                  "When While As After Before Since If But And Both Unlike New".split())
+GENERIC = {"Data", "Center", "Centre", "Campus", "Tech", "Technology", "Park"}
+SCHOOL = {"University", "College", "School", "Hospital"}
+
+
+def is_heading(line):
+    """Headlines capitalize every word, so names cannot be told apart in them."""
+    words = [w for w in line.split() if w[0].isalpha()]
+    return (not re.search(r"[.!?:;,][\"'\u2019\u201d)]*$", line.strip())
+            and sum(w[0].isupper() for w in words) > len(words) / 2)
+
+
+def facility_names(text):
+    """Find names like "Harlow Data Center" or "Dunmore Campus" in the article."""
+    body = "\n".join("" if is_heading(line) else line for line in text.split("\n"))
+    names = []
+    for match in FACILITY.findall(body):
+        words = match.split()
+        # In "Acme's Dunmore Campus" the name starts after the owner.
+        for i, word in enumerate(words):
+            if re.search(r"['\u2019]s?$", word):
+                words = words[i + 1:]
+                break
+        while words and words[0] in NOT_IN_NAME:
+            words = words[1:]
+        if set(words) - GENERIC and not set(words) & SCHOOL and " ".join(words) not in names:
+            names.append(" ".join(words))
+    # Prefer "Dunmore Campus" to "Acme Dunmore Campus" when the article uses both.
+    return [n for n in names if not any(n.endswith(" " + other) for other in names)]
+
+
+def facility_for(site, reply, text):
+    """The one facility name in the article that must be this site's, or ""."""
+    sites = [s for s in reply["sites"] if s["kind"] == "data center"]
+    others = [s for s in sites if s is not site]
+    taken = {flatten(s["project_name"]) for s in others}
+    names = [n for n in facility_names(text) if flatten(n) not in taken]
+    listed = flatten(" | ".join(reply["data_centers"]))
+    all_covered = len(reply["data_centers"]) <= len(sites)
+
+    def shares(field, name):
+        """The name contains this site's town or developer, and no other site has the same."""
+        word = flatten(site[field])
+        return (word and re.search(rf"\b{re.escape(word)}\b", flatten(name))
+                and all(flatten(s[field]) != word for s in others))
+
+    fits = [n for n in names if shares("town", n) or (all_covered and shares("developer", n))]
+    if not fits and not others and all_covered:
+        fits = [n for n in names if flatten(n) in listed]
+    return fits[0] if len(fits) == 1 else ""
+
+
+def site_name(site, reply, text):
+    """Apply the naming rule: project or facility name, or developer or Unnamed plus town."""
     project, developer, town = (
         name if flatten(name) in flatten(text) else ""
         for name in (site[k].strip() for k in ("project_name", "developer", "town")))
     if project and is_name(project):
         return project
+    facility = facility_for(site, reply, text)
+    if facility:
+        return facility
     return f"{developer or 'Unnamed'} {town}" if town else ""
 
 
-def clean_site(site, text):
+def clean_site(site, reply, text):
     """Return (row values, reasons any were blanked)."""
-    row, blanked = {"site": site_name(site, text)}, []
+    row, blanked = {"site": site_name(site, reply, text)}, []
     for name in VALUES:
-        given, quote = site[name]["value"], flatten(site[name]["quote"])
+        given, quote = site[name]["value"], site[name]["quote"]
         value = clean_value(name, given)
         reason = ""
         if given.strip() and not value:
             reason = "not an allowed value"
-        elif value and (not quote or quote not in flatten(text)):
+        elif value and not quote_in(quote, text):
             reason = "quote is not in the article"
         elif value and name == "capacity_mw" and site[name]["measures"] != "this data center":
             reason = f"measures {site[name]['measures']}"
@@ -180,7 +247,7 @@ def extract(article, contents, ask):
     for site in reply["sites"]:
         if site["kind"] != "data center":
             continue
-        row, reasons = clean_site(site, text)
+        row, reasons = clean_site(site, reply, text)
         blanked += [f"{row['site']}: {reason}" for reason in reasons]
         if row["site"] and any(row[name] for name in VALUES):
             rows.append({"article": article, "url": url, **row})

@@ -13,7 +13,7 @@ load_rows(path) -> list of rows
 normalize_name(name) -> str
     Lowercase, keeping only letters and digits. "Acme-Wiscasset, Inc." -> "acmewiscassetinc"
 
-score(answers, output) -> dict
+score(answers, output, pair_lone_sites=False) -> dict
     Pairs an output row with an answer row when article is the same and normalize_name(site)
     is the same. Each answer row pairs with at most one output row, first come first served.
     Skips any row where site and all three values are blank (an article with no sites).
@@ -28,7 +28,13 @@ score(answers, output) -> dict
       "unmatched_output"   list of (article, site) for output rows with no pair, in order
       "unmatched_answers"  list of (article, site) for answer rows with no pair, in order
 
-report(answers, output, holdout) -> dict
+      "names_right"        pairs whose names are the same after normalize_name
+      "names_filled"       sites in output
+      "names_in_articles"  sites in answers
+    With pair_lone_sites, an article with exactly one site in both answers and output is
+    paired even if the names differ. The wrong name then lowers only the names numbers.
+
+report(answers, output, holdout, pair_lone_sites=False) -> dict
     holdout is a list of article names. Returns three score() results:
       "all"        every row
       "set_aside"  only rows whose article is in holdout
@@ -42,6 +48,8 @@ Command: python3 src/score.py answers.csv output.csv holdout.txt
       Set-aside articles: correct 1/1 (100.0%), found 1/2 (50.0%)
       Tuning articles: correct 2/3 (66.7%), found 2/3 (66.7%)
     "correct" is right/filled and "found" is right/in_articles.
+    Then, with pair_lone_sites, a "Facts, all articles" and a "Site names, all articles" line
+    in the same form for each group: all, set-aside, tuning.
     Then one line for each unmatched row in "all", output rows first:
       Not in answers: a1 | Acme Bath
       Not in output: a2 | Beta Works
@@ -158,6 +166,35 @@ class Score(unittest.TestCase):
         self.assertEqual(result["unmatched_output"], [("a1", "Acme Bath")])
 
 
+class LoneSites(unittest.TestCase):
+    def test_wrong_name_does_not_cost_the_facts(self):
+        answers = [row("a1", "Fenwick Campus", "40", "operating", "Larch")]
+        output = [row("a1", "Tovar Bellhaven", "40", "proposed", "Larch")]
+        r = score(answers, output, pair_lone_sites=True)
+        self.assertEqual((r["right"], r["filled"], r["in_articles"]), (2, 3, 3))
+        self.assertEqual((r["names_right"], r["names_filled"], r["names_in_articles"]), (0, 1, 1))
+        strict = score(answers, output)
+        self.assertEqual((strict["right"], strict["filled"], strict["in_articles"]), (0, 3, 3))
+
+    def test_right_name_counts_as_right(self):
+        rows = [row("a1", "Fenwick Campus", "40")]
+        r = score(rows, [row("a1", "FENWICK campus", "40")], pair_lone_sites=True)
+        self.assertEqual((r["names_right"], r["names_filled"], r["names_in_articles"]), (1, 1, 1))
+
+    def test_two_sites_in_either_file_still_need_matching_names(self):
+        one = [row("a1", "Fenwick Campus", "40")]
+        two = [row("a1", "Tovar Bellhaven", "40"), row("a1", "Tovar Orrin", "60")]
+        r = score(one, two, pair_lone_sites=True)
+        self.assertEqual((r["right"], r["filled"], r["in_articles"]), (0, 2, 1))
+        self.assertEqual((r["names_right"], r["names_filled"], r["names_in_articles"]), (0, 2, 1))
+        r = score(two, one, pair_lone_sites=True)
+        self.assertEqual((r["right"], r["filled"], r["in_articles"]), (0, 1, 2))
+
+    def test_an_article_with_no_sites_does_not_pair(self):
+        r = score([row("a1")], [row("a1", "Fenwick Campus", "40")], pair_lone_sites=True)
+        self.assertEqual((r["right"], r["filled"], r["names_filled"]), (0, 1, 1))
+
+
 ANSWERS = [
     row("a1", "Acme Wiscasset", "100", "operating", "Lincoln"),
     row("a2", "Beta Works", "50"),
@@ -214,6 +251,12 @@ class Command(unittest.TestCase):
             "All articles: correct 3/4 (75.0%), found 3/5 (60.0%)",
             "Set-aside articles: correct 1/1 (100.0%), found 1/2 (50.0%)",
             "Tuning articles: correct 2/3 (66.7%), found 2/3 (66.7%)",
+            "Facts, all articles: correct 3/4 (75.0%), found 3/5 (60.0%)",
+            "Site names, all articles: correct 2/3 (66.7%), found 2/3 (66.7%)",
+            "Facts, set-aside articles: correct 1/1 (100.0%), found 1/2 (50.0%)",
+            "Site names, set-aside articles: correct 1/1 (100.0%), found 1/2 (50.0%)",
+            "Facts, tuning articles: correct 2/3 (66.7%), found 2/3 (66.7%)",
+            "Site names, tuning articles: correct 1/2 (50.0%), found 1/1 (100.0%)",
             "Not in answers: a1 | Acme Bath",
             "Not in output: a2 | Beta Works",
         ])

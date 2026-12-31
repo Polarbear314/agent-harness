@@ -27,12 +27,17 @@ Scored against `answers.csv`, which the owner fills in by hand from 10 articles:
 - At least 95% of the values the model fills in match the owner's answers.
 - At least 80% of the values that are in the articles get filled in correctly.
 - Both numbers are reported for all 10 articles, and separately for the 3 set aside.
+- The strict score is printed first, where a wrong site name also loses that site's facts.
+  Facts and site names are then reported separately.
 - Site names are compared ignoring capital letters and punctuation. Names that do not
   match are listed for the owner to check by hand.
 - No article text is in the repo.
 
 The owner picks the 3 set-aside articles and lists them in `holdout.txt` before any tuning
 starts. Their numbers are reported, but the owner has not set a separate target for them.
+
+TODO: which score the 95% and 80% apply to for real articles, strict or facts only. The
+strict score applies until the owner decides.
 
 ## Out of scope
 
