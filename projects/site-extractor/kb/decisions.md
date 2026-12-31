@@ -46,6 +46,7 @@ the version 2 answers and the scorer's "Facts" lines.
   never named near each other are dropped. If part runs and the news is a plan, the total is
   left blank.
 - **Round 3 is frozen.** Correct is just below the 95% target, even on articles used for tuning.
+  The held-back run is in [version 2 results](version-2-results.md).
 
 ## 2026-12-31: Bitcoin mining is out, chosen by the owner
 

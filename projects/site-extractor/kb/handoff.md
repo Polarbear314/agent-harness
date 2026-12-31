@@ -28,19 +28,22 @@ The answers for the 32 are AI-checked only, not human-verified. Details are in
 [test on 32 new articles](new-articles-test.md). The earlier tests, and the comparison with
 Claude, are in [final test](final-test.md). A person should check every row, names included.
 
-## Version 2, in progress
+## Version 2, on branch `site-extractor-v2`
 
-On branch `site-extractor-v2`. It reports only the site or sites an article is about, and the
-scorer now pairs close site names. The plan is in [decisions](decisions.md). It is task 10 in
-[tasks](tasks.md). Scores for each tuning round are in
-[decisions](decisions.md). The scores above
-are for version 1 and a wider definition, so do not compare them with version 2.
+It reports only the site or sites an article is about, a narrower task, so do not compare it
+with the scores above. Frozen at commit `2549e16`. On 10 held-back articles it got 95.0% of
+facts correct (19 of 20) but **found only 48.7% (19 of 39), far below the 80% target**. The
+tuning score of 95.5% found did not carry over. See
+[version 2 results](version-2-results.md).
 
 ## Next
 
 Nothing, unless the owner decides to improve the tool. Task 9 in [tasks](tasks.md) has been
 run once, and its check failed. If the owner supplies new articles in a private folder, they
 give its path in chat. Do not write the path in this repo.
+
+For version 2, the owner decides what comes next. It should not replace version 1 on this
+result alone, and any further tuning needs new held-back articles.
 
 ## Watch out for
 

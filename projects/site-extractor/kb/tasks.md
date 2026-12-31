@@ -93,7 +93,8 @@ Note: Run once on 2026-12-31. The check failed: 68.0% correct and 66.7% found. R
 
 ## 10. Version 2: only the sites an article is about
 Model: cloud
-Status: open
+Status: done
 Files: src/extract.py, src/score.py, kb/extraction-rules.md, kb/decisions.md
 Do: Follow the version 2 plan in kb/decisions.md. Tune on the 22 tuning articles for at most three rounds, keep the best, freeze it in a commit, then run once on the 10 held-back articles. Never open the held-back articles or their answers.
 Check: kb/ has every round's scores, the held-back scores and the frozen commit
+Note: Done on 2026-12-31. The held-back run met the correct target (95.0%) and missed the found target (48.7%). Results are in kb/version-2-results.md.
