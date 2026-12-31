@@ -24,20 +24,18 @@ site with the columns `article,url,site,capacity_mw,status,county`. The
 
 Scored against `answers.csv`, which the owner fills in by hand from 10 articles:
 
-- At least 95% of the values the model fills in match the owner's answers.
-- At least 80% of the values that are in the articles get filled in correctly.
+- At least 95% of the facts the model fills in match the owner's answers.
+- At least 80% of the facts that are in the articles get filled in correctly.
 - Both numbers are reported for all 10 articles, and separately for the 3 set aside.
-- The strict score is printed first, where a wrong site name also loses that site's facts.
-  Facts and site names are then reported separately.
+- Both targets apply to facts only: capacity, status and county. These are the scorer's
+  "Facts" lines. Site names and the strict score are reported beside them, with no pass
+  mark. In the strict score, a wrong site name also loses that site's facts.
 - Site names are compared ignoring capital letters and punctuation. Names that do not
   match are listed for the owner to check by hand.
 - No article text is in the repo.
 
 The owner picks the 3 set-aside articles and lists them in `holdout.txt` before any tuning
 starts. Their numbers are reported, but the owner has not set a separate target for them.
-
-TODO: which score the 95% and 80% apply to for real articles, strict or facts only. The
-strict score applies until the owner decides.
 
 ## Out of scope
 

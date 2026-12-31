@@ -26,7 +26,9 @@ Use the first of these that the article gives:
    `Data Center` when they are part of the name. Do not add the developer to it.
 2. The developer plus the town: `Acme Wiscasset`. The developer is the company that is
    building, planning or running the site.
-3. `Unnamed` plus the town, only if the article names no developer: `Unnamed Wiscasset`
+3. The developer plus the place the article does give, only if it gives no town. A place is
+   a lake, business park or county, for example: `Acme Heron Lake`.
+4. `Unnamed` plus the town or place, only if the article names no developer: `Unnamed Wiscasset`
 
 ## status
 

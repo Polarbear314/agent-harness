@@ -10,6 +10,14 @@ timestamp: "2026-12-31"
 
 Newest first. Give each one a date, the choice, the option not taken, and the reason.
 
+## 2026-12-31: Chosen by the owner before any run on real articles
+
+- **The 95% and 80% targets apply to facts only.** Site names and the strict score are
+  reported beside them, with no pass mark. No real article had been run when this was
+  decided. The practice result was judged on the strict score, and that does not change.
+- **No town in the article:** use the developer plus the place it does give, such as a lake,
+  business park or county. Before, such a site had no name and its row was dropped.
+
 ## 2026-12-31: Changed after the final practice run
 
 The owner asked for these after seeing the task 7 results, so they do not change that result.
@@ -43,26 +51,5 @@ only with new made-up examples. Articles 08 to 10 were not run or scored again.
   kept this rule for the practice run. Known limit: a real name printed with a lowercase
   word, like "the Dunmore campus", is replaced too. Revisit it with real articles.
 - **The quote check ignores** capitals, spacing and quote marks.
-
-## 2026-12-31: Practice set first, chosen by the owner
-
-- **Made-up articles for the first run.** The owner asked Claude to supply the 10 articles
-  and the answers. Claude invented them and fixed the facts before writing each story, so
-  the answers do not depend on a model reading anything. Their URLs start with
-  `https://example.com/practice-`.
-- **What a good score means:** the scripts work and the model can follow the rules. It does
-  not show that it works on real news. For that, the owner replaces the articles,
-  `answers.csv` and `holdout.txt` with real ones and fills in the answers by hand.
-
-## 2026-12-31: Chosen by the owner
-
-- **One phase operating, another being built:** status is `operating` and capacity is only
-  what is running now. A combined total is left blank, not recorded.
-- **Inexact numbers:** "about 100 MW" is recorded as 100. "At least" and "more than" are
-  left blank, because the real number is unknown.
-- **Power supply:** MW of a plant, substation or grid connection is not the site's capacity,
-  unless the article says it is the data center's own capacity or demand.
-- **Model:** `qwen3.5:9b` through Ollama.
-- **Getting results into DataCenter Lens:** out of scope for now. A person reviews first.
 
 Older choices are in [first decisions](first-decisions.md).

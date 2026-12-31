@@ -32,8 +32,9 @@ new made-up examples, so there is no new score.
 
 ## Next
 
-The owner replaces the practice set with 10 real articles, answers them by hand, and picks
-3 new ones to set aside. Do not test on 08 to 10 again, because their results are known.
+Run once, with no tuning, on 7 of the owner's 10 real articles. The targets apply to facts
+only. The other 3 are set aside: do not open them. The real answers are private too, so they
+stay outside this repo. Do not test on 08 to 10 again, because their results are known.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.

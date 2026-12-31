@@ -41,7 +41,7 @@ SCHEMA = record(
     data_centers={"type": "array", "items": TEXT},
     sites={"type": "array", "items": record(
         kind={"type": "string", "enum": ["data center", "power plant", "other"]},
-        project_name=TEXT, developer=TEXT, town=TEXT,
+        project_name=TEXT, developer=TEXT, town=TEXT, place=TEXT,
         status=record(quote=TEXT, value=TEXT),
         capacity_mw=record(quote=TEXT, measures={"type": "string", "enum": [
             "this data center", "power plant or grid", "several sites", "nothing"]}, value=TEXT),
@@ -54,21 +54,24 @@ Reply with only JSON in this shape. This is the reply for the example above:
 
 {"data_centers": ["Acme's Wiscasset data center", "Acme's site in Bath"],
  "sites": [
-  {"kind": "data center", "project_name": "", "developer": "Acme", "town": "Wiscasset",
+  {"kind": "data center", "project_name": "", "developer": "Acme", "town": "Wiscasset", "place": "",
    "status": {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "value": "under_construction"},
    "capacity_mw": {"quote": "Acme has begun building the 100 MW first phase of its Wiscasset data center.", "measures": "this data center", "value": "100"},
    "county": {"quote": "", "site_is_in_it": false, "value": ""}},
-  {"kind": "data center", "project_name": "", "developer": "Acme", "town": "Bath",
+  {"kind": "data center", "project_name": "", "developer": "Acme", "town": "Bath", "place": "",
    "status": {"quote": "Acme also runs a site in Bath.", "value": "operating"},
    "capacity_mw": {"quote": "", "measures": "nothing", "value": ""},
    "county": {"quote": "", "site_is_in_it": false, "value": ""}}]}
 
 1. "data_centers": list every data center site in the article, including one that is only
-   used as a comparison. Then give each one an entry in "sites".
+   used as a comparison. Then give each one an entry in "sites",
+   even if it is only planned or the article does not name its town.
 2. "project_name": the name of the project or campus, in full, exactly as the article writes
    it. "" if it has no name of its own. A description, like "Acme site in Bath" or "the Bath
    project", is not a name. "developer": the company that is building, planning or running
    it, in the shortest form the article uses. "town": the town it is in.
+   "place": only if the article gives no town, the place it does give, exactly as written,
+   such as a lake, a business park or a county.
 3. "quote": the whole sentence from the article that proves the value, word for word. If no
    sentence proves it, leave the quote and the value as "".
 4. "measures": what the MW in that sentence is the size of.
@@ -197,22 +200,23 @@ def facility_for(site, reply, text):
     return fits[0] if len(fits) == 1 else ""
 
 
-def site_name(site, reply, text):
-    """Apply the naming rule: project or facility name, or developer or Unnamed plus town."""
-    project, developer, town = (
+def site_name(site, reply, text, county=""):
+    """Apply the naming rule: project or facility name, or developer or Unnamed plus town or place."""
+    project, developer, town, place = (
         name if flatten(name) in flatten(text) else ""
-        for name in (site[k].strip() for k in ("project_name", "developer", "town")))
+        for name in (site[k].strip() for k in ("project_name", "developer", "town", "place")))
     if project and is_name(project):
         return project
     facility = facility_for(site, reply, text)
     if facility:
         return facility
-    return f"{developer or 'Unnamed'} {town}" if town else ""
+    where = town or place or (county and f"{county} County")
+    return f"{developer or 'Unnamed'} {where}" if where else ""
 
 
 def clean_site(site, reply, text):
     """Return (row values, reasons any were blanked)."""
-    row, blanked = {"site": site_name(site, reply, text)}, []
+    row, blanked = {"site": ""}, []
     for name in VALUES:
         given, quote = site[name]["value"], site[name]["quote"]
         value = clean_value(name, given)
@@ -229,8 +233,9 @@ def clean_site(site, reply, text):
             blanked.append(f"{name} {given!r}: {reason}")
             value = ""
         row[name] = value
+    row["site"] = site_name(site, reply, text, row["county"])
     if not row["site"] and any(row[name] for name in VALUES):
-        blanked.append("row dropped: no project name or town from the article")
+        blanked.append("row dropped: no project name, town or place from the article")
     return row, blanked
 
 

@@ -31,8 +31,8 @@ def county(value="", quote="in Lincoln County", site_is_in_it=True):
 
 
 def site(town="Wiscasset", project_name="", developer="Acme",
-         status=None, capacity_mw=None, county_=None, kind="data center"):
-    return {"kind": kind, "project_name": project_name, "developer": developer, "town": town,
+         status=None, capacity_mw=None, county_=None, kind="data center", place=""):
+    return {"kind": kind, "project_name": project_name, "developer": developer, "town": town, "place": place,
             "status": status or fact(), "capacity_mw": capacity_mw or capacity(),
             "county": county_ or county()}
 
@@ -185,6 +185,24 @@ class FacilityNames(unittest.TestCase):
         # The model listed the other site but gave no entry for it.
         self.assertEqual(self.name(text, self.tovar(), listed=["Tovar Bellhaven", "Fenwick Campus"]),
                          ["Tovar Bellhaven"])
+
+    def test_place_is_used_only_when_there_is_no_town(self):
+        text = "Tovar is running by Heron Lake in Larch County, near Bellhaven."
+        for town, place, wanted in (("", "Heron Lake", "Tovar Heron Lake"),
+                                    ("", "Larch County", "Tovar Larch County"),
+                                    ("Bellhaven", "Heron Lake", "Tovar Bellhaven"),
+                                    ("Not There", "Heron Lake", "Tovar Heron Lake"),
+                                    ("", "Swan Lake", "")):
+            given = {**self.tovar(town), "place": place}
+            self.assertEqual(self.name(text, given), [wanted])
+
+    def test_confirmed_county_is_the_last_resort(self):
+        text = "Tovar is running a data center in Larch County."
+        given = self.tovar("")
+        given["county"] = county("Larch", "in Larch County")
+        self.assertEqual(self.name(text, given), ["Tovar Larch County"])
+        given["county"]["site_is_in_it"] = False
+        self.assertEqual(self.name(text, given), [""])
 
     def test_falls_back_when_no_facility_is_named(self):
         self.assertEqual(self.name("Tovar is running in Bellhaven.", self.tovar()),
