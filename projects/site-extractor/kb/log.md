@@ -22,6 +22,7 @@
 * **Update**: Version 2 tuning round 3 scored, kept and frozen, before the held-back run.
 * **Update**: Ran version 2 once on the 10 held-back articles. It missed the found target.
 * **Update**: Wrote the plan for version 2's final test on 30 new articles, before running it.
+* **Update**: Ran version 2's final test once. It missed the correct target and met the found target.
 
 ## 2026-12-30
 

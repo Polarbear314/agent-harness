@@ -31,10 +31,16 @@ Claude, are in [final test](final-test.md). A person should check every row, nam
 ## Version 2, on branch `site-extractor-v2`
 
 It reports only the site or sites an article is about, a narrower task, so do not compare it
-with the scores above. Frozen at commit `2549e16`. On 10 held-back articles it got 95.0% of
-facts correct (19 of 20) but **found only 48.7% (19 of 39), far below the 80% target**. The
-tuning score of 95.5% found did not carry over. See
-[version 2 results](version-2-results.md).
+with the scores above. Frozen at commit `2549e16`.
+
+| Articles | Correct (target 95%) | Found (target 80%) |
+|---|---|---|
+| **Final test: 30 new, one run** | **84.6% (55 of 65), missed** | **85.9% (55 of 64), met** |
+| 10 held back, one run | 95.0% (19 of 20), met | 48.7% (19 of 39), missed |
+
+The final test used articles mainly about one project. Roundups are a known weakness: the
+model can take one for an article about a single site and drop the rest. A person must check
+every row. See [version 2 results](version-2-results.md).
 
 ## Next
 
@@ -42,8 +48,8 @@ Nothing, unless the owner decides to improve the tool. Task 9 in [tasks](tasks.m
 run once, and its check failed. If the owner supplies new articles in a private folder, they
 give its path in chat. Do not write the path in this repo.
 
-For version 2, the owner decides what comes next. It should not replace version 1 on this
-result alone, and any further tuning needs new held-back articles.
+For version 2, the owner decides what comes next. The 10 held-back articles are used up. No
+tuning is allowed on the 30 final test articles, so any new version needs new articles.
 
 ## Watch out for
 
