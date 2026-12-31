@@ -12,7 +12,7 @@ description: "Everything specific to Site Extractor."
 * [Extraction rules](extraction-rules.md) - How to turn one news article into rows of site, capacity, status and county
 * [Final test](final-test.md) - Scores for qwen on the 3 set-aside real articles, and for Claude on all 10
 * [Decisions](decisions.md) - Choices made and why
-* [Real news tuning decisions](tuning-decisions.md) - Choices made before and while tuning on the first 7 real articles
+* [Real news tuning decisions](tuning-decisions.md) - Choices made before and while tuning on the first 7 real articles, and the plan for the final test
 * [Practice run decisions](practice-decisions.md) - Choices made while tuning on, and after, the made-up practice articles
 * [First decisions](first-decisions.md) - Early choices: the practice set, hard cases, fields, file layout and what counts as a value
 * [Log](log.md) - What changed, newest first

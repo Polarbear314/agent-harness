@@ -9,7 +9,7 @@ timestamp: "2026-12-31"
 # Final test
 
 Run on 2026-12-31 with the prompt, rules and script checks of commit `84549ea`. The plan was
-written first, in [decisions](decisions.md). Targets are for facts: 95% correct, 80% found.
+written first, in [real news tuning decisions](tuning-decisions.md). Targets are for facts: 95% correct, 80% found.
 
 ## qwen3.5:9b on the 3 set-aside articles
 

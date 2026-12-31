@@ -1,7 +1,7 @@
 ---
 type: "Decision"
 title: "Site Extractor real news tuning decisions"
-description: "Choices made before and while tuning on the first 7 real articles."
+description: "Choices made before and while tuning on the first 7 real articles, and the plan for the final test."
 tags: ["decisions"]
 timestamp: "2026-12-31"
 ---
@@ -9,6 +9,17 @@ timestamp: "2026-12-31"
 # Real news tuning decisions
 
 Newer choices are in [decisions](decisions.md).
+
+## 2026-12-31: Plan for the final test, written before running it
+
+- **Frozen:** the prompt, rules and code stay as they are in commit `84549ea`, whatever the
+  results are.
+- **Local model:** `qwen3.5:9b` runs three times on the set-aside articles r02, r03 and r09.
+  All three runs are reported. The headline is the total across the three.
+- **Small test:** they hold only 7 facts, so one mistake moves a run by about 14 points.
+- **Results:** in [final test](final-test.md), added afterwards.
+- **Comparison:** Claude runs once on all 10 real articles with the same prompt, rules and
+  script checks. The prompt was tuned for qwen, not for Claude.
 
 ## 2026-12-31: Tuned on the 7 real articles, two rounds
 
