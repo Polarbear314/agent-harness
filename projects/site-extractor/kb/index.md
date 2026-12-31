@@ -10,6 +10,7 @@ description: "Everything specific to Site Extractor."
 * [Tasks](tasks.md) - Small tasks, each marked for a cloud or local model, with a check
 * [Spec](spec.md) - Who it is for, what done looks like, what is out of scope
 * [Extraction rules](extraction-rules.md) - How to turn one news article into rows of site, capacity, status and county
+* [Final test](final-test.md) - Scores for qwen on the 3 set-aside real articles, and for Claude on all 10
 * [Decisions](decisions.md) - Choices made and why
 * [Practice run decisions](practice-decisions.md) - Choices made while tuning on, and after, the made-up practice articles
 * [First decisions](first-decisions.md) - Early choices: the practice set, hard cases, fields, file layout and what counts as a value

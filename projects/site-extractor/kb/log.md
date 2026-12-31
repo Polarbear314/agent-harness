@@ -9,6 +9,7 @@
 * **Update**: Targets now apply to facts only. Added a naming rule for sites with no town.
 * **Update**: First run on real news, recorded in `decisions.md` before any tuning.
 * **Update**: Tuned on 7 real articles for two rounds and kept round 1. Split off `practice-decisions.md`.
+* **Update**: Ran the final test on the 3 set-aside real articles, and compared with Claude.
 
 ## 2026-12-30
 

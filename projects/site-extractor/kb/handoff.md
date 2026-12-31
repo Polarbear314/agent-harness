@@ -35,12 +35,11 @@ The official untuned result on 7 real articles, `qwen3.5:9b`, 2026-12-31: facts 
 
 ## Next
 
-Wait for the owner. The two tuning rounds on the 7 real articles are used up. Round 1 is kept:
-facts 100% correct (16 of 16) and 88.9% found (16 of 18), in one run. A fair score needs the
-3 set-aside real articles, which have not been opened or run.
+Wait for the owner. The [final test](final-test.md) is done: qwen got every fact right on the 3
+set-aside real articles, in all three runs. That is only 7 facts.
 
-Still wrong on the 7: one site was missed, and one property owner was named as the developer.
-See [decisions](decisions.md). Do not test on 08 to 10 again, because their results are known.
+All 10 real articles have now been used, so none of them can give a fair test again. Any
+change to the prompt, rules or code needs new articles to test it. Do not test on 08 to 10 again, because their results are known.
 
 TODO: where the private article folder is. Tell the agent in chat. Do not write the
 path in this repo.
@@ -50,4 +49,4 @@ path in this repo.
 - This repo is public. Article text, quotes and raw model output stay outside it.
 - The practice set is made up. Do not report its score as a result on real news.
 - No model may fill in or correct `answers.csv`. The score means nothing if one does.
-- Do not read the 3 set-aside articles, or tune anything on them.
+- Do not read set-aside articles, or tune anything on them.

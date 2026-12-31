@@ -17,6 +17,7 @@ Newest first. Give each one a date, the choice, the option not taken, and the re
 - **Local model:** `qwen3.5:9b` runs three times on the set-aside articles r02, r03 and r09.
   All three runs are reported. The headline is the total across the three.
 - **Small test:** they hold only 7 facts, so one mistake moves a run by about 14 points.
+- **Results:** in [final test](final-test.md), added afterwards.
 - **Comparison:** Claude runs once on all 10 real articles with the same prompt, rules and
   script checks. The prompt was tuned for qwen, not for Claude.
 

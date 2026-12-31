@@ -23,12 +23,14 @@ Run these from `projects/site-extractor/`. Nothing to install beyond Python 3 an
 - Run: `python3 src/extract.py <article folder> <output folder> --skip holdout.txt`
   (both folders outside this repo; leave out `--skip` only for task 7 or new articles)
 - Score: `python3 src/score.py answers.csv <output folder>/output.csv holdout.txt`
-- Test: `python3 -m unittest tests.test_score tests.test_extract`
+- Compare with Claude: `python3 src/compare_claude.py <article folder> <output folder>`
+  (sends the article text to Anthropic)
+- Test: `python3 -m unittest tests.test_score tests.test_extract tests.test_compare_claude`
 
 ## Rules for this project
 
 - Never save article text, quotes from articles or raw model output in this repo. It is
   public. Do not write the private folder's path here either.
 - Never fill in, correct or suggest a value in `answers.csv`. The owner does it by hand.
-- Do not open the 3 set-aside articles or tune anything on them.
+- Do not open set-aside articles or tune anything on them.
 - Use made-up articles in tests and examples.
