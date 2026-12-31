@@ -143,10 +143,12 @@ def score(task, answer):
         code += "\nprint('ALL-TESTS-RAN')\n"
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "check.py"
-            script.write_text(code, encoding="utf-8")
+            script.write_text(f"import os; os.chdir({folder!r})\n" + code, encoding="utf-8")
             try:
                 # An empty environment keeps API keys away from generated code.
-                done = subprocess.run([sys.executable, "-I", str(script)], cwd=folder, env={},
+                # Without cwd and with close_fds=False, Python uses posix_spawn. A plain fork can
+                # hang on macOS before the timeout starts.
+                done = subprocess.run([sys.executable, "-I", str(script)], env={}, close_fds=False,
                                       capture_output=True, text=True, timeout=10)
                 if done.returncode or "ALL-TESTS-RAN" not in done.stdout:
                     failed.append("tests failed: " + (done.stderr.strip().splitlines() or ["?"])[-1])
@@ -199,7 +201,35 @@ def main():
         if key and not os.environ.get(key):
             sys.exit(f"Set {key} to use '{name}'.")
 
-    rows, raw = [], []
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")
+    (HERE / "results" / "raw").mkdir(parents=True, exist_ok=True)
+    log = HERE / "results" / "raw" / f"{stamp}.json"
+    raw, finished = [], False
+    try:
+        for record in run_all(args, models, tasks):
+            raw.append(record)
+            log.write_text(json.dumps(raw, indent=2), encoding="utf-8")  # keep every run
+        finished = True
+    except KeyboardInterrupt:
+        print("\nStopped early. Showing the runs that finished.")
+    if not raw:
+        sys.exit("Nothing ran.")
+
+    rows = summarize(raw)
+    table = ["| Model | Task | Mode | Passed | After one retry | Tokens in | Tokens out | Seconds |",
+             "|---|---|---|---|---|---|---|---|"]
+    table += ["| " + " | ".join(map(str, row)) + " |" for row in rows]
+    summary = HERE / "results" / f"{stamp}.md"
+    summary.write_text(f"# Eval run {stamp}\n\nTokens and seconds are averages per run.\n\n"
+                       + "\n".join(table) + "\n", encoding="utf-8")
+    print("\n" + "\n".join(table) + f"\n\nSaved {summary.relative_to(ROOT)}\n")
+    if args.save_baseline and not finished:
+        print("Baseline not saved, because the run was stopped early.")
+    compare(rows, args.save_baseline and finished)
+
+
+def run_all(args, models, tasks):
+    """Do every run in turn, yielding a record of each one."""
     for name in args.model:
         for task_name in args.task or tasks:
             task = tasks[task_name]
@@ -209,14 +239,13 @@ def main():
             for mode in args.mode or MODES:
                 if mode == "guided" and not task.get("pages"):
                     continue
-                passed = repaired = tokens_in = tokens_out = 0
-                started = time.time()
                 for run in range(args.runs):
+                    started = time.time()
+                    stats = {"input": 0, "output": 0, "files": []}
+                    messages = opening(task, mode)
+                    second = None
                     try:
-                        stats = {"input": 0, "output": 0, "files": []}
-                        messages = opening(task, mode)
                         failed = score(task, ask(models[name], messages, mode, stats))
-                        second = None
                         if failed and task.get("retry"):
                             messages.append({"role": "user", "content":
                                              "The check failed: " + "; ".join(failed) +
@@ -226,33 +255,30 @@ def main():
                         sys.exit(f"{name}: HTTP {error.code}: {error.read().decode(errors='replace')[:500]}")
                     except (urllib.error.URLError, TimeoutError) as error:
                         sys.exit(f"{name}: cannot reach {models[name]['base_url']}: {error}")
-                    passed += not failed
-                    repaired += not failed or second == []
-                    tokens_in += stats["input"]
-                    tokens_out += stats["output"]
-                    raw.append({"model": name, "task": task_name, "mode": mode, "run": run + 1,
-                                "failed": failed, "after_retry": second, "stats": stats, "messages": messages})
-                    print(f"{name:8} {task_name:16} {mode:8} {'pass' if not failed else 'FAIL'}"
-                          f"  {'; '.join(failed)[:140]}"
-                          + ("" if second is None else "  -> fixed on retry" if not second else "  -> still failing"))
-                rows.append((models[name]["model"], task_name, mode, f"{passed}/{args.runs}",
-                             f"{repaired}/{args.runs}" if task.get("retry") else "-",
-                             tokens_in // args.runs, tokens_out // args.runs,
-                             f"{(time.time() - started) / args.runs:.1f}"))
-    if not rows:
-        sys.exit("Nothing ran.")
+                    print(f"{name:8} {task_name:16} {mode:8} {run + 1:>2}/{args.runs} "
+                          f"{'pass' if not failed else 'FAIL'}  {'; '.join(failed)[:140]}"
+                          + ("" if second is None else "  -> fixed on retry" if not second
+                             else "  -> still failing"), flush=True)
+                    yield {"model": models[name]["model"], "task": task_name, "mode": mode,
+                           "run": run + 1, "failed": failed, "after_retry": second,
+                           "can_retry": bool(task.get("retry")), "stats": stats,
+                           "seconds": round(time.time() - started, 1), "messages": messages}
 
-    table = ["| Model | Task | Mode | Passed | After one retry | Tokens in | Tokens out | Seconds |",
-             "|---|---|---|---|---|---|---|---|"]
-    table += ["| " + " | ".join(map(str, row)) + " |" for row in rows]
-    stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")
-    (HERE / "results" / "raw").mkdir(parents=True, exist_ok=True)
-    summary = HERE / "results" / f"{stamp}.md"
-    summary.write_text(f"# Eval run {stamp}\n\nTokens and seconds are averages per run.\n\n"
-                       + "\n".join(table) + "\n", encoding="utf-8")
-    (HERE / "results" / "raw" / f"{stamp}.json").write_text(json.dumps(raw, indent=2), encoding="utf-8")
-    print("\n" + "\n".join(table) + f"\n\nSaved {summary.relative_to(ROOT)}\n")
-    compare(rows, args.save_baseline)
+
+def summarize(raw):
+    groups = {}
+    for record in raw:
+        groups.setdefault((record["model"], record["task"], record["mode"]), []).append(record)
+    rows = []
+    for key, runs in groups.items():
+        n = len(runs)
+        passed = sum(not r["failed"] for r in runs)
+        repaired = sum(not r["failed"] or r["after_retry"] == [] for r in runs)
+        rows.append((*key, f"{passed}/{n}", f"{repaired}/{n}" if runs[0]["can_retry"] else "-",
+                     sum(r["stats"]["input"] for r in runs) // n,
+                     sum(r["stats"]["output"] for r in runs) // n,
+                     f"{sum(r['seconds'] for r in runs) / n:.1f}"))
+    return rows
 
 
 if __name__ == "__main__":
