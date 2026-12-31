@@ -18,7 +18,8 @@ This table is an assumption until an eval backs it up.
 
 | Work | Start with |
 |---|---|
-| Extracting fields, tagging, reformatting | Local |
+| Simple extraction, such as fields from a short text, tagging, reformatting | Local |
+| Pulling facts from news articles | Local for a first pass, then a person checks the facts |
 | Filling in a template from notes | Local |
 | Small functions that have tests | Local |
 | Summaries that a person will check | Local |
@@ -60,14 +61,21 @@ These are small tasks. An earlier run that day, before some fixes, had 8/10 on e
 
 ## Real use: pulling facts from news
 
-`qwen3.5:9b`, 2026-12-31, in [site-extractor](../../projects/site-extractor/kb/final-test.md).
+`qwen3.5:9b`, 2026-12-31, in site-extractor. Targets: 95% correct, 80% found. The latest
+result, a [test on 32 new articles](../../projects/site-extractor/kb/new-articles-test.md),
+missed both.
 
 | Real articles | Facts correct | Facts found |
 |---|---|---|
-| 7, before tuning | 80.0% | 88.9% |
-| Same 7, after tuning on them | 100% | 88.9% |
-| 3 set aside, three runs | 100% (7 of 7 each) | 100% (7 of 7 each) |
+| **Latest: 32 new, one run** | **68.0% (102 of 150)** | **66.7% (102 of 153)** |
+| Earlier, small: 7, before tuning | 80.0% | 88.9% |
+| Earlier, small: same 7, after tuning on them | 100% | 88.9% |
+| Earlier, small: 3 set aside, three runs | 100% (7 of 7 each) | 100% (7 of 7 each) |
 
-Keep this work local, with script checks and a person reviewing the site names, which were
-right only 2 times in 3 on the set-aside articles. The test was small. How it was done:
-[ask small models small questions](../lessons/ask-small-models-small-questions.md).
+The answers for the 32 articles are AI-checked only, not human-verified. The
+[earlier tests](../../projects/site-extractor/kb/final-test.md) held too few facts to show
+general accuracy.
+
+A local model can do a first pass at this work, but a person must check the facts before they
+are used. Passing 10/10 on small extraction tasks did not carry over to real news. How it was
+done: [ask small models small questions](../lessons/ask-small-models-small-questions.md).

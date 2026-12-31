@@ -85,7 +85,8 @@ Check: kb/decisions.md has the untuned and tuned scores, and kb/final-test.md ha
 
 ## 9. Test on new articles
 Model: cloud
-Status: open
-Files: kb/final-test.md
+Status: done
+Files: kb/new-articles-test.md
 Do: Only if the owner reopens the project. The owner supplies new articles and answers, kept outside this repo. Run once with no changes. This is also the first real test of the crypto mining rule.
 Check: the scorer's "Facts" lines show at least 95% correct and at least 80% found
+Note: Run once on 2026-12-31. The check failed: 68.0% correct and 66.7% found. Results are in kb/new-articles-test.md.
