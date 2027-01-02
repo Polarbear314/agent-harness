@@ -195,7 +195,7 @@ class CloseNames(unittest.TestCase):
                                ("Tovar Digital Realty Bellhaven", "Tovar Digital Realty Orrin"),
                                ("Tovar North Bellhaven", "Tovar South Bellhaven"),
                                ("Tovar Campus 1", "Tovar Campus 10"),
-                               ("Project Marshbank", "Data Bank"),
+                               ("Project Marshfern", "Data Fern"),
                                ("Fenwick Campus", "Tovar Bellhaven"),
                                ("Fenwick Data Center", "The Data Center"),
                                ("Tovar Bellhaven", "Quillmark Bellhaven")):
