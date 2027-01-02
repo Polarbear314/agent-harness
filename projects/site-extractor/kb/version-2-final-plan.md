@@ -14,8 +14,8 @@ Written on 2026-12-31, before the run. Results go in [version 2 results](version
 
 - **One of the 10 articles was a roundup of 9 sites.** The model labeled it as covering one
   site, so 8 were dropped.
-- **The 10 articles are now used up.** The owner's assistant found this by opening the
-  held-back output.
+- **The 10 articles are now used up.** An AI assistant found this by opening the held-back
+  output.
 - **Without that article:** 94.1% correct (16 of 17) and 88.9% found (16 of 18). This split was
   made after seeing the result, so the official held-back score stays 95.0% and 48.7%.
 

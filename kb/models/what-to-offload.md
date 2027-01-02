@@ -3,7 +3,7 @@ type: "Policy"
 title: "What to offload"
 description: "Which work goes to a local model, and how to decide with evidence."
 tags: ["models", "routing"]
-timestamp: "2026-12-31"
+timestamp: "2027-01-01"
 ---
 
 # What to offload
@@ -61,21 +61,22 @@ These are small tasks. An earlier run that day, before some fixes, had 8/10 on e
 
 ## Real use: pulling facts from news
 
-`qwen3.5:9b`, 2026-12-31, in site-extractor. Targets: 95% correct, 80% found. The latest
-result, a [test on 32 new articles](../../projects/site-extractor/kb/new-articles-test.md),
-missed both.
+`qwen3.5:9b` in site-extractor. Targets: 95% correct, 80% found. Version 2 reports only the
+sites an article is about, and ran once on 30 new articles, mainly about one project each:
 
-| Real articles | Facts correct | Facts found |
+| Pairing of sites | Facts correct | Facts found |
 |---|---|---|
-| **Latest: 32 new, one run** | **68.0% (102 of 150)** | **66.7% (102 of 153)** |
-| Earlier, small: 7, before tuning | 80.0% | 88.9% |
-| Earlier, small: same 7, after tuning on them | 100% | 88.9% |
-| Earlier, small: 3 set aside, three runs | 100% (7 of 7 each) | 100% (7 of 7 each) |
+| Scorer's own, official | 84.6% (55 of 65), missed | 85.9% (55 of 64), met |
+| By hand, by an AI assistant | 93.8% (61 of 65), missed | 95.3% (61 of 64), met |
 
-The answers for the 32 articles are AI-checked only, not human-verified. The
-[earlier tests](../../projects/site-extractor/kb/final-test.md) held too few facts to show
-general accuracy.
+Paired by hand, status was right 30 of 30 times and capacity only 15 of 19. Roundups of many
+sites do not work yet. See [version 2 results](../../projects/site-extractor/kb/version-2-results.md).
+
+Version 1 had a wider task, so its scores are not comparable. It looked perfect on 7 facts, then
+got 68.0% correct and 66.7% found on
+[32 new articles](../../projects/site-extractor/kb/new-articles-test.md).
 
 A local model can do a first pass at this work, but a person must check the facts before they
-are used. Passing 10/10 on small extraction tasks did not carry over to real news. How it was
-done: [ask small models small questions](../lessons/ask-small-models-small-questions.md).
+are used, above all the numbers. Passing 10/10 on small extraction tasks did not carry over to
+real news. How it was done:
+[ask small models small questions](../lessons/ask-small-models-small-questions.md).

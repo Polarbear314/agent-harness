@@ -97,53 +97,55 @@ scored 8/10 on extraction and 6/10 on Python.
 ## Real use: site-extractor
 
 [site-extractor](projects/site-extractor/README.md) reads news articles about data centers and
-pulls out each site's name, capacity, status and county. It runs on the same 9B model and
-16 GB laptop, with no API fees.
+pulls out the name, capacity, status and county of the site each article is about. It runs on
+the same 9B model and 16 GB laptop, with no API fees.
 
-**It missed both targets on 32 new real articles.** It got 68.0% of facts correct (102 of 150,
-target 95%) and found 66.7% (102 of 153, target 80%).
+**Version 2, one run on 30 new articles:**
 
-For the main site of each article, both numbers were 84.7% (61 of 72). That is a breakdown,
-not the main score.
-
-| Real articles | Facts correct | Facts found |
+| Pairing of sites | Facts correct (target 95%) | Facts found (target 80%) |
 |---|---|---|
-| **32 new ones, one run** | **68.0% (102 of 150)** | **66.7% (102 of 153)** |
-| Earlier: 7, before tuning | 80.0% (16 of 20) | 88.9% (16 of 18) |
-| Earlier: same 7, after tuning on them | 100% (16 of 16) | 88.9% (16 of 18) |
-| Earlier: 3 set aside, same in three runs | 100% (7 of 7) | 100% (7 of 7) |
+| **Scorer's own, official** | **84.6% (55 of 65), missed** | **85.9% (55 of 64), met** |
+| By hand, by an AI assistant | 93.8% (61 of 65), missed | 95.3% (61 of 64), met |
 
-The 3 set-aside articles held only 7 facts. That was too few to show general accuracy, and
-the larger test proved it.
+The scorer could not match three sites whose names were written differently, so the sites were
+also paired by hand. Correct misses 95% either way.
 
-**What went wrong,** out of 48 wrong facts in the 32 articles:
+**By type of fact,** paired by hand: status 30 of 30, county 16 of 16 filled in, capacity 15 of 19.
+All four wrong facts are capacity figures.
 
-- 29 were on sites not in the answers, mostly background sites.
-- 11 were wrong or unsupported statuses, such as reading "approved" as operating.
-- 4 used a power supply or generation figure as the data center's size.
-- 4 were other mistakes.
+**Against version 1,** on the same 30 articles, paired by hand:
+
+| | Facts correct | Facts found | Extra sites |
+|---|---|---|---|
+| Version 1 | 52.5% (62 of 118) | 96.9% (62 of 64) | 29 |
+| Version 2 | 93.8% (61 of 65) | 95.3% (61 of 64) | 0 |
+
+On the sites that matched, version 1 was already 89.9% correct (62 of 69), so most of the gain is
+from leaving out background sites, not from reading better. Version 1 was built to list
+background sites, so this compares the two on version 2's task only.
+
+**How testing went:** an early test of 7 facts looked perfect. Then 32 new articles showed 68.0%
+correct, on a wider task that included background sites. Version 2 came after that. The 68.0% is
+not comparable with version 2's score.
 
 **Limits:**
 
-- The answers for the 32 articles were drafted by AI and are AI-checked only, not
-  human-verified. Mistakes shared by the AI and the tool would not show up.
-- Site names are unreliable: 55.4% correct (46 of 83) on the 32 articles.
-- The rule to skip crypto mining sites was added after the 3-article test. One of those
-  articles mentions a Bitcoin mining project that was left out of the answers. Counting it
-  would make that score 7 of 9 found.
-- Results vary a little from run to run.
+- Roundups do not work yet. In one, it found 1 of 9 sites.
+- Only articles mainly about one project were tested.
+- 65 facts is a small sample. The lower bound for correct is 75.3% official and 86.5% paired by hand.
+- The answers were drafted by AI, then the owner checked all 30 sites by hand.
+- A person should check every row, above all the capacity figures.
 
-**Compared with Claude** (`claude-opus-5-6`, one run, on the earlier 10 articles only):
-officially 62.5% correct and 55.6% found on the 7, and 75.0% and 85.7% on the 3. The prompt was
-tuned for the local model, not for Claude, and Claude lost most of its points on how site names
-were written. With those names matched by hand, the two tie on the 7.
-
-**What worked in the small early tests.** These were not tested separately on the 32 articles:
+**What worked:**
 
 - Handing the model the rules instead of asking it to find them.
-- Asking small questions, such as "what does this MW figure cover?"
+- Asking small questions, such as "why does the article mention this site?"
 - Letting a script apply the rules and check every quote against the article.
-- Holding back articles, so the final score was not on ones used for tuning.
+- Testing on new articles. Small tests and tuning scores looked better than the real result.
+
+More: [version 2 results](projects/site-extractor/kb/version-2-results.md), the
+[32-article test](projects/site-extractor/kb/new-articles-test.md), and the
+[early tests and comparison with Claude](projects/site-extractor/kb/final-test.md).
 
 ## Credits
 

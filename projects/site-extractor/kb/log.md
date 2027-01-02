@@ -1,5 +1,9 @@
 # Log
 
+## 2027-01-01
+
+* **Update**: Recorded version 1 on the same 30 articles. Made version 2 the current version and rewrote the README section. Split off `version-2-held-back.md`.
+
 ## 2026-12-31
 
 * **Update**: Settled the spec, rules and defaults with the owner. Wrote the scorer's tests.

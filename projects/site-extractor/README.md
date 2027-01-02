@@ -1,7 +1,8 @@
 # Site Extractor
 
 Reads public news articles about data centers and pulls out four facts for each site: its
-name, capacity in megawatts, status and county. It runs on a local model. A person
+name, capacity in megawatts, status and county. It reports only the site or sites an article
+is about, not ones mentioned as background. It runs on a local model. A person
 reviews the results, which are meant for the DataCenter Lens project. When an article does not
 clearly state a fact, it is meant to leave a blank, but it does not always do so.
 
@@ -10,10 +11,15 @@ practice set, not for real news.
 
 ## How accurate it is
 
-It missed both targets on 32 new real articles: 68.0% of facts correct (102 of 150, target
-95%) and 66.7% found (102 of 153, target 80%). A person should check every row. The answers
-for that test are AI-checked only, not human-verified. Details are in
-[the test page](kb/new-articles-test.md).
+Version 2, the current version, ran once on 30 new real articles:
+
+| Pairing of sites | Facts correct (target 95%) | Facts found (target 80%) |
+|---|---|---|
+| Scorer's own, official | 84.6% (55 of 65), missed | 85.9% (55 of 64), met |
+| By hand, by an AI assistant | 93.8% (61 of 65), missed | 95.3% (61 of 64), met |
+
+A person should check every row, above all the capacity figures. Roundups of many sites do not
+work yet. Details are in [version 2 results](kb/version-2-results.md).
 
 ## Run it
 
