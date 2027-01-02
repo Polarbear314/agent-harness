@@ -23,6 +23,7 @@
 * **Update**: Ran version 2 once on the 10 held-back articles. It missed the found target.
 * **Update**: Wrote the plan for version 2's final test on 30 new articles, before running it.
 * **Update**: Ran version 2's final test once. It missed the correct target and met the found target.
+* **Update**: Added the hand-paired result, and the plan to run version 1 on the same 30 articles.
 
 ## 2026-12-30
 

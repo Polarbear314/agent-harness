@@ -29,8 +29,24 @@ finished, in 18 minutes 16 seconds. The [plan](version-2-final-plan.md) was writ
 - **Scope:** articles mainly about one project. This says nothing about roundups, which are a
   known weakness.
 - **Answers:** drafted by AI. The owner reports checking all 30 sites by hand.
-- **What went wrong is not known.** The articles, answers and output have not been opened
-  since the run.
+
+### Paired by hand, after scoring
+
+The official result stays 84.6% correct (55 of 65) and 85.9% found (55 of 64).
+
+- **Why:** the scorer could not pair three sites whose names were written differently, so 6
+  right facts counted as wrong. Every article had exactly one site in both files, so the
+  owner's assistant paired them by hand after scoring.
+- **Result:** 93.8% correct (61 of 65, lower bound 86.5%) and 95.3% found (61 of 64). The 95%
+  correct target is missed either way.
+- **By field:** status 30 of 30. County 16 of 16 filled in, with 2 left blank. Capacity 15 of
+  19. All four wrong facts are capacity figures.
+
+### Plan: version 1 on the same articles, written before running it
+
+- Version 1 at commit `0a55bd9`, unchanged, runs once on the same 30 articles.
+- Same answers and definition, and the same version 2 scorer.
+- Sites will also be paired by hand, from names only.
 
 ## Held-back articles: found missed its target
 
